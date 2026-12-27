@@ -25,7 +25,7 @@ export function CasesProvider({ children }: { children: React.ReactNode }) {
     async function loadRemoteCases() {
       try {
         const response = await fetch("/data/questions.json", {
-          cache: "no-store",
+          cache: "no-cache",
           signal: controller.signal,
         });
         if (!response.ok) return;

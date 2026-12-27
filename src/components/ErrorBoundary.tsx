@@ -30,24 +30,24 @@ export class ErrorBoundary extends React.Component<
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center px-6 py-16 bg-[#fbf9f5] dark:bg-[#11100e] text-[#1c1917] dark:text-[#f5f2ec]">
-          <div className="max-w-md w-full border border-[#e6dfd3] dark:border-[#2d2924] bg-white dark:bg-[#1a1815] rounded-2xl p-8 text-center">
-            <p className="font-mono text-xs tracking-widest uppercase text-stone-500 dark:text-stone-400 mb-3">
+        <div className="min-h-dvh flex items-center justify-center px-6 py-16 bg-canvas text-ink-primary">
+          <div className="max-w-md w-full border border-border-subtle bg-elevated rounded-xl p-8 text-center">
+            <p className="font-mono text-xs tracking-widest uppercase text-ink-muted mb-3">
               CasePulse
             </p>
-            <h1 className="font-serif text-2xl font-semibold mb-3">
+            <h1 className="type-h2 font-semibold mb-3 text-ink-primary">
               Something interrupted this page
             </h1>
-            <p className="text-sm leading-relaxed text-stone-600 dark:text-stone-300 mb-6">
+            <p className="text-sm leading-relaxed text-ink-secondary mb-6">
               Your saved progress and bookmarks are safely stored on this
               device. Return home to continue reading.
             </p>
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#14532d] hover:bg-[#166534] text-white text-sm font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-sm font-medium transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Return to Home
             </button>
           </div>

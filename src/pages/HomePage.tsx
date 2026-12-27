@@ -1,20 +1,35 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
+import {
   ArrowRight,
+  BookOpen,
   Briefcase,
   Building2,
   Flame,
   GitBranch,
-  Sparkles,
 } from "lucide-react";
 import { useCases } from "../context/CasesContext";
 import { useProgress } from "../context/ProgressContext";
 import { ALL_DOMAINS, ALL_PROFESSIONS } from "../types/case";
 import { CasePreviewCard } from "../components/CasePreviewCard";
 import { CaseSolver } from "../components/CaseSolver";
-
-const HERO_IMAGE = "/src/assets/images/editorial_strategy_desk_1797870716611.jpg";
+import {
+  AnimatedNumber,
+  EDITORIAL_EASE,
+  EDITORIAL_SPRING,
+  EditorialReveal,
+  StaggerGroup,
+  StaggerItem,
+} from "../components/MotionPrimitives";
+import heroDesk640 from "../assets/images/editorial-strategy-desk-640.webp";
+import heroDesk960 from "../assets/images/editorial-strategy-desk-960.webp";
 
 const PROFESSION_BLURBS: Record<string, string> = {
   "Business Analyst": "Unit economics, funnels & root-cause metrics",
@@ -27,10 +42,41 @@ const PROFESSION_BLURBS: Record<string, string> = {
   "Product Manager": "Packaging, digital queues & monetization",
 };
 
-export function HomePage() {
-  const { cases, dailyDrop } = useCases();
-  const { currentStreak } = useProgress();
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
+const LENSES = [
+  {
+    index: "01",
+    type: "New Question",
+    label: "Core Foundations",
+    body: "Original scenarios distilling one indispensable business concept—cash conversion traps, value fencing, or operational bottlenecks—into a crisp decision.",
+    icon: BookOpen,
+    inkClass: "text-chip-new-ink",
+    href: "/explore?type=New+Question",
+    cta: "Explore New Questions",
+  },
+  {
+    index: "02",
+    type: "Nuanced Take",
+    label: "Second-Order Effects",
+    body: "Follow-ups linked directly to an earlier case that introduce a real constraint—covenant pressure, regulator caps, or incentive pushback.",
+    icon: GitBranch,
+    inkClass: "text-chip-nuanced-ink",
+    href: "/explore?type=Nuanced+Take",
+    cta: "Explore Nuanced Takes",
+  },
+  {
+    index: "03",
+    type: "Real-World Case",
+    label: "Documented History",
+    body: "Grounded in verified inflection points at Starbucks, Southwest, SVB, LEGO, Netflix, and Stripe—with a What Actually Happened reveal after submit.",
+    icon: Building2,
+    inkClass: "text-chip-real-ink",
+    href: "/explore?type=Real-World+Case",
+    cta: "Explore Real-World Cases",
+  },
+] as const;
+
+const InteractivePreviewSection = memo(function InteractivePreviewSection() {
+  const { cases } = useCases();
   const [sampleMode, setSampleMode] = useState<"MCQ" | "MSQ">("MCQ");
 
   const sampleCase = useMemo(() => {
@@ -41,6 +87,144 @@ export function HomePage() {
       cases[0]
     );
   }, [cases, sampleMode]);
+
+  if (!sampleCase) return null;
+
+  return (
+    <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <p className="font-mono text-[11px] font-medium tracking-wider uppercase text-ink-muted mb-2">
+            Interactive Preview
+          </p>
+          <h2 className="type-h2 font-semibold text-ink-primary">
+            Try One Case Right Now
+          </h2>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Preview question format"
+          className="inline-flex items-center p-1 rounded-lg bg-subtle border border-border-subtle self-start"
+        >
+          {(["MCQ", "MSQ"] as const).map((mode) => {
+            const active = sampleMode === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setSampleMode(mode)}
+                aria-pressed={active}
+                className={`relative min-h-[44px] md:min-h-[36px] px-4 py-1.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap transition-colors duration-150 ${
+                  active ? "text-ink-primary" : "text-ink-secondary hover:text-ink-primary"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="home-sample-mode-pill"
+                    transition={EDITORIAL_SPRING}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-md bg-elevated border border-border-subtle"
+                  />
+                )}
+                <span className="relative z-10">
+                  {mode === "MCQ" ? "Single Choice (MCQ)" : "Multi-Select (MSQ)"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={sampleCase.id}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+        >
+          <CaseSolver
+            item={sampleCase}
+            headingLevel="h3"
+            footerSlot={
+              <Link
+                to={`/case/${encodeURIComponent(sampleCase.id)}`}
+                className="group inline-flex items-center gap-1.5 min-h-[44px] px-2 text-sm font-medium text-ink-secondary hover:text-accent transition-colors duration-150"
+              >
+                <span>Open full reading view</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-200 md:group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            }
+          />
+        </motion.div>
+      </AnimatePresence>
+    </section>
+  );
+});
+
+const StatsStrip = memo(function StatsStrip() {
+  const { cases } = useCases();
+  const { currentStreak } = useProgress();
+
+  return (
+    <div className="mt-12 md:mt-16 py-8 border-y border-border-subtle grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+      <div>
+        <p className="font-mono text-3xl sm:text-[34px] font-medium text-ink-primary tabular-nums leading-none">
+          <AnimatedNumber value={cases.length} />
+        </p>
+        <p className="mt-2 text-xs sm:text-sm text-ink-muted">
+          Total Cases in Archive
+        </p>
+      </div>
+      <div>
+        <p className="font-mono text-3xl sm:text-[34px] font-medium text-ink-primary tabular-nums leading-none">
+          <AnimatedNumber value={ALL_DOMAINS.length} />
+        </p>
+        <p className="mt-2 text-xs sm:text-sm text-ink-muted">
+          Core Business Domains
+        </p>
+      </div>
+      <div>
+        <p className="font-mono text-3xl sm:text-[34px] font-medium text-ink-primary tabular-nums leading-none">
+          <AnimatedNumber value={ALL_PROFESSIONS.length} />
+        </p>
+        <p className="mt-2 text-xs sm:text-sm text-ink-muted">
+          Career Perspectives
+        </p>
+      </div>
+      <div>
+        <p className="font-mono text-3xl sm:text-[34px] font-medium text-accent tabular-nums leading-none inline-flex items-center gap-2">
+          <Flame className="w-6 h-6 text-warn-ink shrink-0" aria-hidden="true" />
+          <span>
+            <AnimatedNumber value={currentStreak} />
+            <span className="ml-1 font-sans text-lg font-medium text-ink-secondary">
+              {currentStreak === 1 ? "day" : "days"}
+            </span>
+          </span>
+        </p>
+        <p className="mt-2 text-xs sm:text-sm text-ink-muted">
+          Your Current Streak
+        </p>
+      </div>
+    </div>
+  );
+});
+
+export function HomePage() {
+  const { cases, dailyDrop } = useCases();
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const reduced = useReducedMotion();
+
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroSectionRef,
+    offset: ["start start", "end start"],
+  });
+  const parallaxY = useTransform(scrollYProgress, [0, 1], [0, 26]);
 
   const professionCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -54,326 +238,181 @@ export function HomePage() {
 
   return (
     <div>
-      {/* 1. Editorial Split Hero */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 md:pt-16 md:pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+      {/* 1. Asymmetric Editorial Hero */}
+      <section
+        ref={heroSectionRef}
+        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 md:pt-16 md:pb-16"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <p className="text-xs font-semibold tracking-widest uppercase text-[var(--accent)] mb-4">
-              Daily Business Judgment Journal
-            </p>
-            <h1 className="font-serif text-[clamp(2.25rem,4.4vw,3.85rem)] font-semibold leading-[1.08] tracking-tight text-[var(--ink-primary)] max-w-xl">
-              Real business judgment, one sharp case a day
-            </h1>
-            <p className="mt-5 text-base sm:text-lg leading-relaxed text-[var(--ink-secondary)] max-w-xl">
-              Practice high-stakes trade-offs across finance, marketing,
-              consulting, accounting, technology, fintech, operations, and
-              strategy. Read a tight scenario, commit to a decision, and inspect
-              the executive debrief in under three minutes.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                to="/daily"
-                style={{
-                  backgroundColor: "var(--accent)",
-                  color: "var(--accent-ink)",
-                }}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-lg text-sm font-medium transition-[opacity,transform] duration-150 hover:opacity-92 active:scale-[0.985] whitespace-nowrap"
-              >
-                <span>Start Today&apos;s Drop</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/explore"
-                className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] text-[var(--ink-primary)] text-sm font-medium transition-colors duration-150 whitespace-nowrap"
-              >
-                Browse All Cases
-              </Link>
-            </div>
+            <EditorialReveal immediate y={8} duration={0.38}>
+              <p className="font-mono text-[11px] font-medium tracking-widest uppercase text-accent mb-4">
+                Daily Business Judgment Journal
+              </p>
+              <h1 className="type-display font-semibold text-ink-primary max-w-xl">
+                Real business judgment, one sharp case a day
+              </h1>
+              <p className="mt-5 type-lead text-ink-secondary max-w-xl">
+                Practice high-stakes trade-offs across finance, marketing,
+                consulting, accounting, technology, fintech, operations, and
+                strategy. Read a tight scenario, commit to a decision, and
+                inspect the executive debrief in under three minutes.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/daily"
+                  className="group inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-sm font-medium transition-colors duration-150 whitespace-nowrap"
+                >
+                  <span>Start Today&apos;s Drop</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 md:group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+                <Link
+                  to="/explore"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-lg border border-border-subtle bg-elevated hover:border-border-strong hover:bg-subtle text-ink-primary text-sm font-medium transition-colors duration-150 whitespace-nowrap"
+                >
+                  Browse All Cases
+                </Link>
+              </div>
+            </EditorialReveal>
           </div>
 
           <figure className="lg:col-span-5 flex flex-col">
-            <div className="relative flex-1 min-h-[240px] lg:min-h-[340px] rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <div className="relative aspect-[960/717] rounded-xl overflow-hidden border border-border-subtle bg-subtle">
               {!heroImgFailed ? (
-                <img
-                  src={HERO_IMAGE}
+                <motion.img
+                  src={heroDesk960}
+                  srcSet={`${heroDesk640} 640w, ${heroDesk960} 960w`}
+                  sizes="(min-width: 1024px) 42vw, 100vw"
+                  width={960}
+                  height={717}
+                  decoding="async"
+                  fetchPriority="high"
                   alt="A forest green linen casebook, open cream notebook, brass fountain pen, and reading glasses resting on a sunlit travertine desk"
-                  referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}
-                  className="w-full h-full object-cover"
+                  style={reduced ? undefined : { y: parallaxY, scale: 1.05 }}
+                  className="w-full h-full object-cover will-change-transform"
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
-                  <span className="font-serif text-3xl text-[var(--accent)]">
+                  <span className="font-serif text-3xl text-accent">
                     CasePulse
                   </span>
-                  <span className="mt-2 text-xs text-[var(--ink-secondary)]">
+                  <span className="mt-2 text-xs text-ink-secondary">
                     Daily business cases &amp; executive debriefs
                   </span>
                 </div>
               )}
             </div>
-            <figcaption className="mt-2.5 text-xs text-[var(--ink-secondary)]">
+            <figcaption className="mt-2.5 text-xs text-ink-muted">
               Edition archive updated daily · Free public study tool
             </figcaption>
           </figure>
         </div>
 
-        {/* 2. Dynamic Live Stats Strip */}
-        <div className="mt-12 md:mt-16 pt-8 pb-8 border-y border-[var(--border-subtle)] grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          <div>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[var(--ink-primary)] tabular-nums">
-              {cases.length}
-            </p>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--ink-secondary)]">
-              Total Cases in Archive
-            </p>
-          </div>
-          <div>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[var(--ink-primary)] tabular-nums">
-              {ALL_DOMAINS.length}
-            </p>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--ink-secondary)]">
-              Core Business Domains
-            </p>
-          </div>
-          <div>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[var(--ink-primary)] tabular-nums">
-              {ALL_PROFESSIONS.length}
-            </p>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--ink-secondary)]">
-              Career Perspectives
-            </p>
-          </div>
-          <div>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[var(--accent)] tabular-nums inline-flex items-center gap-2">
-              <Flame className="w-6 h-6" aria-hidden="true" />
-              <span>
-                {currentStreak} {currentStreak === 1 ? "day" : "days"}
-              </span>
-            </p>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--ink-secondary)]">
-              Your Current Streak
-            </p>
-          </div>
-        </div>
+        {/* 2. Dynamic Tabular Stats Strip */}
+        <StatsStrip />
       </section>
 
-      {/* 3. Try One Case Right Now */}
-      {sampleCase && (
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-            <div>
-              <p className="text-xs font-semibold tracking-widest uppercase text-[var(--ink-secondary)] mb-2">
-                Interactive Preview
-              </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
-                Try One Case Right Now
-              </h2>
-            </div>
+      {/* 3. Signature Interactive Preview Centerpiece */}
+      <InteractivePreviewSection />
 
-            <div
-              role="group"
-              aria-label="Preview question format"
-              className="inline-flex items-center p-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] self-start"
-            >
-              {(["MCQ", "MSQ"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setSampleMode(mode)}
-                  aria-pressed={sampleMode === mode}
-                  className={`min-h-[40px] px-4 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                    sampleMode === mode
-                      ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-subtle)]"
-                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
-                  }`}
-                >
-                  {mode === "MCQ" ? "Single Choice (MCQ)" : "Multi-Select (MSQ)"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <CaseSolver
-            item={sampleCase}
-            headingLevel="h3"
-            footerSlot={
-              <Link
-                to={`/case/${encodeURIComponent(sampleCase.id)}`}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
-              >
-                <span>Open full reading view</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            }
-          />
-        </section>
-      )}
-
-      {/* 4. How CasePulse Works — 3 Question Types */}
-      <section className="border-y border-[var(--border-subtle)] bg-[var(--bg-elevated)]/55">
+      {/* 4. Editorial Rule-Separated 3-Lens Showcase */}
+      <section className="border-y border-border-subtle bg-subtle/50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
           <div className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold tracking-widest uppercase text-[var(--ink-secondary)] mb-2">
-              How CasePulse Works
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
+            <h2 className="type-h2 font-semibold text-ink-primary">
               Three lenses built to stop rote memorization
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            <article className="border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-xl p-6 flex flex-col">
-              <div
-                style={{
-                  backgroundColor: "var(--chip-new-bg)",
-                  color: "var(--chip-new-ink)",
-                  borderColor: "var(--chip-new-border)",
-                }}
-                className="w-10 h-10 rounded-lg border flex items-center justify-center mb-4"
-              >
-                <Sparkles className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <p
-                style={{ color: "var(--chip-new-ink)" }}
-                className="text-xs font-semibold tracking-wider uppercase"
-              >
-                01 · Core Foundations
-              </p>
-              <h3 className="mt-2 font-serif text-xl font-semibold text-[var(--ink-primary)]">
-                New Question
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)] flex-1">
-                Original scenarios distilling one indispensable business concept—
-                like cash conversion traps, value fencing, or bottlenecks—into a
-                crisp decision.
-              </p>
-              <Link
-                to="/explore?type=New+Question"
-                style={{ color: "var(--chip-new-ink)" }}
-                className="mt-5 inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium hover:underline self-start"
-              >
-                Explore New Questions
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            </article>
-
-            <article className="border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-xl p-6 flex flex-col">
-              <div
-                style={{
-                  backgroundColor: "var(--chip-nuanced-bg)",
-                  color: "var(--chip-nuanced-ink)",
-                  borderColor: "var(--chip-nuanced-border)",
-                }}
-                className="w-10 h-10 rounded-lg border flex items-center justify-center mb-4"
-              >
-                <GitBranch className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <p
-                style={{ color: "var(--chip-nuanced-ink)" }}
-                className="text-xs font-semibold tracking-wider uppercase"
-              >
-                02 · Second-Order Effects
-              </p>
-              <h3 className="mt-2 font-serif text-xl font-semibold text-[var(--ink-primary)]">
-                Nuanced Take
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)] flex-1">
-                Follow-ups linked directly to an earlier case that introduce a
-                twist—covenant pressure, regulator caps, or incentive pushback—
-                so you practice judgment under trade-offs.
-              </p>
-              <Link
-                to="/explore?type=Nuanced+Take"
-                style={{ color: "var(--chip-nuanced-ink)" }}
-                className="mt-5 inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium hover:underline self-start"
-              >
-                Explore Nuanced Takes
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            </article>
-
-            <article className="border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-xl p-6 flex flex-col">
-              <div
-                style={{
-                  backgroundColor: "var(--chip-real-bg)",
-                  color: "var(--chip-real-ink)",
-                  borderColor: "var(--chip-real-border)",
-                }}
-                className="w-10 h-10 rounded-lg border flex items-center justify-center mb-4"
-              >
-                <Building2 className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <p
-                style={{ color: "var(--chip-real-ink)" }}
-                className="text-xs font-semibold tracking-wider uppercase"
-              >
-                03 · Documented History
-              </p>
-              <h3 className="mt-2 font-serif text-xl font-semibold text-[var(--ink-primary)]">
-                Real-World Case
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)] flex-1">
-                Grounded in verified inflection points at companies like
-                Starbucks, Southwest, SVB, LEGO, Netflix, and Stripe—with a
-                &ldquo;What Actually Happened&rdquo; reveal after you submit.
-              </p>
-              <Link
-                to="/explore?type=Real-World+Case"
-                style={{ color: "var(--chip-real-ink)" }}
-                className="mt-5 inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium hover:underline self-start"
-              >
-                Explore Real-World Cases
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            </article>
-          </div>
+          <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 border-y border-border-subtle divide-y md:divide-y-0 md:divide-x divide-border-subtle">
+            {LENSES.map((lens) => {
+              const Icon = lens.icon;
+              return (
+                <StaggerItem
+                  key={lens.type}
+                  className="py-7 md:py-8 md:px-7 first:md:pl-0 last:md:pr-0 flex flex-col"
+                >
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span
+                      className={`font-mono text-xs font-medium tracking-wider uppercase tabular-nums ${lens.inkClass}`}
+                    >
+                      {lens.index} · {lens.label}
+                    </span>
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${lens.inkClass}`}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3 className="type-h3 font-semibold text-ink-primary">
+                    {lens.type}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary flex-1">
+                    {lens.body}
+                  </p>
+                  <Link
+                    to={lens.href}
+                    className={`group mt-6 inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[36px] text-sm font-medium hover:underline self-start ${lens.inkClass}`}
+                  >
+                    <span>{lens.cta}</span>
+                    <ArrowRight
+                      className="w-4 h-4 transition-transform duration-200 md:group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGroup>
         </div>
       </section>
 
-      {/* 5. Explore by Profession */}
+      {/* 5. Explore by Profession — Precision Hairline Grid */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <p className="text-xs font-semibold tracking-widest uppercase text-[var(--ink-secondary)] mb-2">
-              Career Perspectives
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
-              Explore by Profession
-            </h2>
-          </div>
+          <h2 className="type-h2 font-semibold text-ink-primary">
+            Explore by Profession
+          </h2>
           <Link
             to="/explore"
-            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[var(--accent)] hover:underline self-start sm:self-auto"
+            className="group inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[36px] text-sm font-medium text-accent hover:underline self-start sm:self-auto"
           >
-            View full archive
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <span>View full archive</span>
+            <ArrowRight
+              className="w-4 h-4 transition-transform duration-200 md:group-hover:translate-x-1"
+              aria-hidden="true"
+            />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border-subtle border border-border-subtle rounded-xl overflow-hidden">
           {ALL_PROFESSIONS.map((profession) => {
             const count = professionCounts.get(profession) ?? 0;
             return (
               <Link
                 key={profession}
                 to={`/explore?profession=${encodeURIComponent(profession)}`}
-                className="group border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-xl p-5 flex flex-col justify-between min-h-[120px] hover:border-[var(--accent)] transition-colors duration-150"
+                className="group bg-elevated hover:bg-subtle/70 p-5 flex flex-col justify-between min-h-[124px] transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
                 <div className="flex items-start justify-between gap-2">
                   <Briefcase
-                    className="w-4 h-4 text-[var(--accent)] mt-1 shrink-0"
+                    className="w-4 h-4 text-accent mt-0.5 shrink-0"
+                    strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  <span className="font-mono text-xs text-[var(--ink-secondary)] tabular-nums">
+                  <span className="font-mono text-xs text-ink-muted tabular-nums">
                     {count} {count === 1 ? "case" : "cases"}
                   </span>
                 </div>
                 <div className="mt-4">
-                  <h3 className="font-serif text-lg font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors duration-150">
+                  <h3 className="font-serif text-lg font-semibold text-ink-primary group-hover:text-accent transition-colors duration-150">
                     {profession}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
                     {PROFESSION_BLURBS[profession]}
                   </p>
                 </div>
@@ -385,35 +424,32 @@ export function HomePage() {
 
       {/* 6. Latest Drops Preview Row */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 md:pb-24">
-        <div className="pt-12 border-t border-[var(--border-subtle)]">
+        <div className="pt-12 border-t border-border-subtle">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-xs font-semibold tracking-widest uppercase text-[var(--ink-secondary)] mb-2">
-                Fresh Edition
-              </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
+              <h2 className="type-h2 font-semibold text-ink-primary">
                 Latest Drops
               </h2>
             </div>
             <Link
               to="/daily"
-              className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[var(--accent)] hover:underline self-start sm:self-auto"
+              className="group inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[36px] text-sm font-medium text-accent hover:underline self-start sm:self-auto"
             >
-              Open Today&apos;s Drop
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <span>Open Today&apos;s Drop</span>
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-200 md:group-hover:translate-x-1"
+                aria-hidden="true"
+              />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {latestDrops.map((item, idx) => (
-              <CasePreviewCard
-                key={item.id}
-                item={item}
-                compact
-                staggerIndex={idx}
-              />
+          <StaggerGroup className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {latestDrops.map((item) => (
+              <StaggerItem key={item.id} className="flex [&>article]:w-full">
+                <CasePreviewCard item={item} compact />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
     </div>

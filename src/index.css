@@ -1,65 +1,214 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+/* ==========================================================================
+   CasePulse Editorial Design System
+   Three-layer tokens: Primitive → Semantic → Component / Utility
+   Inspired by Financial Times / Stripe Press / Linear clarity.
+   Zero glowing blobs, zero rainbow gradients, zero muddy drop shadows.
+   ========================================================================== */
 
 @theme {
-  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Typography families */
+  --font-serif: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: var(--bg-canvas);
-  --color-surface: var(--bg-surface);
-  --color-elevated: var(--bg-elevated);
+  /* Fluid responsive type scale (max <= 2.5 * min for WCAG 1.4.4 zoom) */
+  --text-display: clamp(2rem, 1.25rem + 3.2vw, 3.65rem);
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.025em;
+
+  --text-h1: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+
+  --text-h2: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+  --text-h2--line-height: 1.18;
+  --text-h2--letter-spacing: -0.015em;
+
+  --text-h3: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --text-h3--line-height: 1.28;
+  --text-h3--letter-spacing: -0.01em;
+
+  --text-lead: clamp(1rem, 0.94rem + 0.25vw, 1.15rem);
+  --text-lead--line-height: 1.62;
+
+  /* Surface ladder (3 disciplined tonal steps) */
+  --color-canvas: var(--surface-canvas);
+  --color-elevated: var(--surface-elevated);
+  --color-subtle: var(--surface-subtle);
+  --color-surface: var(--surface-elevated);
+
+  /* Ink hierarchy */
   --color-ink-primary: var(--ink-primary);
   --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+
+  /* Structural hairlines */
   --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  /* Primary signature accent (Archive Pine) */
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+
+  /* Semantic question-type tokens */
+  --color-chip-new-bg: var(--chip-new-bg);
+  --color-chip-new-ink: var(--chip-new-ink);
+  --color-chip-new-border: var(--chip-new-border);
+
+  --color-chip-nuanced-bg: var(--chip-nuanced-bg);
+  --color-chip-nuanced-ink: var(--chip-nuanced-ink);
+  --color-chip-nuanced-border: var(--chip-nuanced-border);
+
+  --color-chip-real-bg: var(--chip-real-bg);
+  --color-chip-real-ink: var(--chip-real-ink);
+  --color-chip-real-border: var(--chip-real-border);
+
+  /* Quiet taxonomy & format tokens */
+  --color-tag-domain-bg: var(--tag-domain-bg);
+  --color-tag-domain-ink: var(--tag-domain-ink);
+  --color-tag-domain-border: var(--tag-domain-border);
+
+  --color-tag-profession-bg: var(--tag-profession-bg);
+  --color-tag-profession-ink: var(--tag-profession-ink);
+  --color-tag-profession-border: var(--tag-profession-border);
+
+  --color-format-mcq-bg: var(--format-mcq-bg);
+  --color-format-mcq-ink: var(--format-mcq-ink);
+  --color-format-mcq-border: var(--format-mcq-border);
+
+  --color-format-msq-bg: var(--format-msq-bg);
+  --color-format-msq-ink: var(--format-msq-ink);
+  --color-format-msq-border: var(--format-msq-border);
+
+  /* Feedback states */
+  --color-success-bg: var(--success-bg);
+  --color-success-ink: var(--success-ink);
+  --color-success-border: var(--success-border);
+
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-border: var(--warn-border);
+
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-border: var(--danger-border);
 }
 
 :root {
-  /* Light: newsprint / editorial */
-  --bg-canvas: #f6f3ec;
-  --bg-surface: #fcfbf8;
-  --bg-elevated: #efece4;
-  --ink-primary: #181715;
-  --ink-secondary: #57534e;
-  --ink-muted: #716c65;
-  --border-subtle: rgba(24, 23, 21, 0.12);
-  --border-strong: rgba(24, 23, 21, 0.24);
-  --accent: #1e4d3b;
-  --accent-hover: #173d2e;
-  --accent-ink: #fcfbf8;
-  --accent-soft: rgba(30, 77, 59, 0.09);
+  color-scheme: light;
 
-  /* Semantic chip palettes (WCAG AA on newsprint) */
-  --chip-new-bg: #e8f2ec;
-  --chip-new-ink: #174332;
-  --chip-new-border: rgba(23, 67, 50, 0.2);
+  /* ------------------------------------------------------------------------
+     Layer 1: Primitive Editorial Palette (Light — Warm Alabaster Press)
+     ------------------------------------------------------------------------ */
+  --p-alabaster-50: #fdfcf9;
+  --p-alabaster-100: #f7f4ee;
+  --p-alabaster-200: #efeae0;
+  --p-alabaster-300: #ebe6dc;
+  --p-ink-900: #1b1916;
+  --p-ink-700: #4d4841;
+  --p-ink-500: #635c54;
 
-  --chip-nuanced-bg: #f6eedc;
-  --chip-nuanced-ink: #6a4208;
-  --chip-nuanced-border: rgba(106, 66, 8, 0.22);
+  --p-pine-700: #194735;
+  --p-pine-800: #123628;
+  --p-pine-600: #164231;
+  --p-pine-50: #e6f0eb;
 
-  --chip-real-bg: #e9ecf5;
-  --chip-real-ink: #253668;
-  --chip-real-border: rgba(37, 54, 104, 0.2);
+  --p-ochre-700: #633d08;
+  --p-ochre-50: #f5ecda;
 
-  /* Feedback states */
-  --success-bg: #e8f3ec;
-  --success-ink: #164833;
-  --success-border: rgba(22, 72, 51, 0.28);
+  --p-prussian-700: #233460;
+  --p-prussian-50: #e7ebf4;
 
-  --warn-bg: #f7efe0;
-  --warn-ink: #6e4508;
-  --warn-border: rgba(110, 69, 8, 0.28);
+  --p-success-700: #154632;
+  --p-success-50: #e6f1eb;
+  --p-warn-700: #664008;
+  --p-warn-50: #f6eddb;
+  --p-danger-700: #78211f;
+  --p-danger-50: #f6e7e6;
 
-  --danger-bg: #f7e9e8;
-  --danger-ink: #7a2321;
-  --danger-border: rgba(122, 35, 33, 0.28);
+  /* ------------------------------------------------------------------------
+     Layer 2: Semantic Tokens (Light) — All text pairs verified >= 5.49:1
+     ------------------------------------------------------------------------ */
+  --surface-canvas: var(--p-alabaster-100);
+  --surface-elevated: var(--p-alabaster-50);
+  --surface-subtle: var(--p-alabaster-200);
 
-  /* Motion tokens */
+  /* Crisp 1px architectural hairlines */
+  --border-subtle: rgba(27, 25, 22, 0.11);
+  --border-strong: rgba(27, 25, 22, 0.28);
+
+  /* Typography inks (never harsh #000 on blinding #FFF) */
+  --ink-primary: var(--p-ink-900);
+  --ink-secondary: var(--p-ink-700);
+  --ink-muted: var(--p-ink-500);
+
+  /* Primary signature accent (Archive Pine) */
+  --accent: var(--p-pine-700);
+  --accent-hover: var(--p-pine-800);
+  --accent-ink: var(--p-alabaster-50);
+  --accent-soft: rgba(25, 71, 53, 0.08);
+
+  /* Semantic Question Types */
+  --chip-new-bg: var(--p-pine-50);
+  --chip-new-ink: var(--p-pine-600);
+  --chip-new-border: rgba(22, 66, 49, 0.22);
+
+  --chip-nuanced-bg: var(--p-ochre-50);
+  --chip-nuanced-ink: var(--p-ochre-700);
+  --chip-nuanced-border: rgba(99, 61, 8, 0.22);
+
+  --chip-real-bg: var(--p-prussian-50);
+  --chip-real-ink: var(--p-prussian-700);
+  --chip-real-border: rgba(35, 52, 96, 0.22);
+
+  /* Domain & Profession quiet taxonomy tokens */
+  --tag-domain-bg: var(--p-alabaster-300);
+  --tag-domain-ink: #3f3b35;
+  --tag-domain-border: rgba(27, 25, 22, 0.14);
+
+  --tag-profession-bg: #f3efe7;
+  --tag-profession-ink: #4a443c;
+  --tag-profession-border: rgba(27, 25, 22, 0.12);
+
+  /* MCQ / MSQ format tokens */
+  --format-mcq-bg: var(--p-pine-50);
+  --format-mcq-ink: var(--p-pine-600);
+  --format-mcq-border: rgba(22, 66, 49, 0.22);
+
+  --format-msq-bg: var(--p-prussian-50);
+  --format-msq-ink: var(--p-prussian-700);
+  --format-msq-border: rgba(35, 52, 96, 0.22);
+
+  /* Evaluation & Feedback states */
+  --success-bg: var(--p-success-50);
+  --success-ink: var(--p-success-700);
+  --success-border: rgba(21, 70, 50, 0.28);
+
+  --warn-bg: var(--p-warn-50);
+  --warn-ink: var(--p-warn-700);
+  --warn-border: rgba(102, 64, 8, 0.28);
+
+  --danger-bg: var(--p-danger-50);
+  --danger-ink: var(--p-danger-700);
+  --danger-border: rgba(120, 33, 31, 0.28);
+
+  /* Scrollbar tokens */
+  --scrollbar-track: var(--surface-canvas);
+  --scrollbar-thumb: rgba(27, 25, 22, 0.24);
+
+  /* ------------------------------------------------------------------------
+     Layer 3: Backwards-compatible aliases & Motion Tokens
+     ------------------------------------------------------------------------ */
+  --bg-canvas: var(--surface-canvas);
+  --bg-surface: var(--surface-elevated);
+  --bg-elevated: var(--surface-subtle);
+
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur-base: 260ms;
@@ -67,59 +216,118 @@
 
 :root.dark,
 html[data-theme="dark"] {
-  /* Dark: espresso-ink */
-  --bg-canvas: #121110;
-  --bg-surface: #1a1816;
-  --bg-elevated: #23201d;
-  --ink-primary: #f2efe9;
-  --ink-secondary: #a8a29e;
-  --ink-muted: #8c8680;
-  --border-subtle: rgba(242, 239, 233, 0.12);
-  --border-strong: rgba(242, 239, 233, 0.26);
-  --accent: #5fa88a;
-  --accent-hover: #73ba9d;
-  --accent-ink: #121110;
-  --accent-soft: rgba(95, 168, 138, 0.14);
+  color-scheme: dark;
 
-  /* Semantic chip palettes (WCAG AA on espresso-ink) */
-  --chip-new-bg: rgba(95, 168, 138, 0.15);
-  --chip-new-ink: #96d4b9;
-  --chip-new-border: rgba(150, 212, 185, 0.28);
+  /* ------------------------------------------------------------------------
+     Semantic Tokens (Dark — Charcoal Obsidian Edition)
+     Zero cold slate glow, zero neon purple. All text pairs verified >= 5.08:1
+     ------------------------------------------------------------------------ */
+  --surface-canvas: #111110;
+  --surface-elevated: #191816;
+  --surface-subtle: #22201d;
 
-  --chip-nuanced-bg: rgba(217, 166, 86, 0.15);
-  --chip-nuanced-ink: #eac481;
-  --chip-nuanced-border: rgba(234, 196, 129, 0.28);
+  /* Controlled hairline luminance */
+  --border-subtle: rgba(241, 237, 229, 0.11);
+  --border-strong: rgba(241, 237, 229, 0.24);
 
-  --chip-real-bg: rgba(130, 152, 224, 0.15);
-  --chip-real-ink: #b8c7f5;
-  --chip-real-border: rgba(184, 199, 245, 0.28);
+  /* Warm off-white ink hierarchy */
+  --ink-primary: #f1ede5;
+  --ink-secondary: #b6afa5;
+  --ink-muted: #968f86;
 
-  /* Feedback states */
-  --success-bg: rgba(95, 168, 138, 0.14);
-  --success-ink: #9ad8bd;
-  --success-border: rgba(154, 216, 189, 0.3);
+  /* Primary signature accent (Muted Sage-Pine) */
+  --accent: #63b090;
+  --accent-hover: #78bf9f;
+  --accent-ink: #0e1713;
+  --accent-soft: rgba(99, 176, 144, 0.14);
 
-  --warn-bg: rgba(217, 166, 86, 0.14);
-  --warn-ink: #ecc786;
-  --warn-border: rgba(236, 199, 134, 0.3);
+  /* Semantic Question Types */
+  --chip-new-bg: rgba(99, 176, 144, 0.14);
+  --chip-new-ink: #9cd7bd;
+  --chip-new-border: rgba(156, 215, 189, 0.26);
 
-  --danger-bg: rgba(214, 114, 108, 0.14);
-  --danger-ink: #f0ada9;
-  --danger-border: rgba(240, 173, 169, 0.3);
+  --chip-nuanced-bg: rgba(217, 168, 90, 0.14);
+  --chip-nuanced-ink: #edc98a;
+  --chip-nuanced-border: rgba(237, 201, 138, 0.26);
+
+  --chip-real-bg: rgba(134, 158, 224, 0.14);
+  --chip-real-ink: #bac9f6;
+  --chip-real-border: rgba(186, 201, 246, 0.26);
+
+  /* Domain & Profession quiet taxonomy tokens */
+  --tag-domain-bg: rgba(241, 237, 229, 0.08);
+  --tag-domain-ink: #d0c9be;
+  --tag-domain-border: rgba(241, 237, 229, 0.16);
+
+  --tag-profession-bg: #22201d;
+  --tag-profession-ink: #c2bbb0;
+  --tag-profession-border: rgba(241, 237, 229, 0.13);
+
+  /* MCQ / MSQ format tokens */
+  --format-mcq-bg: rgba(99, 176, 144, 0.14);
+  --format-mcq-ink: #9cd7bd;
+  --format-mcq-border: rgba(156, 215, 189, 0.26);
+
+  --format-msq-bg: rgba(134, 158, 224, 0.14);
+  --format-msq-ink: #bac9f6;
+  --format-msq-border: rgba(186, 201, 246, 0.26);
+
+  /* Evaluation & Feedback states */
+  --success-bg: rgba(99, 176, 144, 0.14);
+  --success-ink: #9ed8bf;
+  --success-border: rgba(158, 216, 191, 0.3);
+
+  --warn-bg: rgba(217, 168, 90, 0.14);
+  --warn-ink: #efd093;
+  --warn-border: rgba(239, 208, 147, 0.3);
+
+  --danger-bg: rgba(216, 118, 112, 0.14);
+  --danger-ink: #f2b2ae;
+  --danger-border: rgba(242, 178, 174, 0.3);
+
+  /* Scrollbar tokens */
+  --scrollbar-track: var(--surface-canvas);
+  --scrollbar-thumb: rgba(241, 237, 229, 0.28);
+
+  /* Legacy aliases stay synced automatically */
+  --bg-canvas: var(--surface-canvas);
+  --bg-surface: var(--surface-elevated);
+  --bg-elevated: var(--surface-subtle);
+}
+
+/* Forced Colors Mode (Windows High Contrast) safety */
+@media (forced-colors: active) {
+  :root {
+    --surface-canvas: Canvas;
+    --surface-elevated: Canvas;
+    --surface-subtle: Canvas;
+    --ink-primary: CanvasText;
+    --ink-secondary: CanvasText;
+    --ink-muted: GrayText;
+    --border-subtle: CanvasText;
+    --border-strong: Highlight;
+    --accent: Highlight;
+    --accent-ink: HighlightText;
+  }
 }
 
 @layer base {
   html {
-    background-color: var(--bg-canvas);
+    background-color: var(--surface-canvas);
     color: var(--ink-primary);
     font-family: var(--font-sans);
+    accent-color: var(--accent);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     scroll-behavior: smooth;
     overflow-x: clip;
   }
 
   body {
-    background-color: var(--bg-canvas);
+    min-height: 100dvh;
+    background-color: var(--surface-canvas);
     color: var(--ink-primary);
+    line-height: 1.5;
+    text-align: start;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -129,8 +337,21 @@ html[data-theme="dark"] {
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     text-wrap: balance;
+  }
+
+  /* Deliberate prose wrapping without applying to * */
+  p,
+  blockquote {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--ink-primary);
   }
 
   button,
@@ -140,14 +361,74 @@ html[data-theme="dark"] {
     touch-action: manipulation;
   }
 
+  /* Architectural high-contrast focus ring */
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+
+  :where(a, button, input, select):focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Tabular numerals enforced on monospace tokens */
+  code,
+  kbd,
+  samp,
+  .font-mono,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Editorial typography utility classes */
+.type-display {
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.type-h1 {
+  font-family: var(--font-serif);
+  font-size: var(--text-h1);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.type-h2 {
+  font-family: var(--font-serif);
+  font-size: var(--text-h2);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.type-h3 {
+  font-family: var(--font-serif);
+  font-size: var(--text-h3);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.type-lead {
+  font-size: var(--text-lead);
+  line-height: 1.62;
+  text-wrap: pretty;
+}
+
+.case-scenario {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  max-width: 66ch;
+}
+
+/* Editorial hairline divider utility */
+.editorial-rule {
+  border-color: var(--border-subtle);
 }
 
 /* Smooth non-blocking editorial entrance */
@@ -189,23 +470,30 @@ html[data-theme="dark"] {
   overflow: hidden;
 }
 
-/* Subtle horizontal shelf scrollbar hiding */
+/* Subtle horizontal shelf scrollbar */
 .shelf-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
-.shelf-scroll::-webkit-scrollbar {
-  height: 6px;
-}
+@supports not (scrollbar-color: auto) {
+  .shelf-scroll {
+    scrollbar-width: auto;
+  }
 
-.shelf-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
+  .shelf-scroll::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+  }
 
-.shelf-scroll::-webkit-scrollbar-thumb {
-  background-color: var(--border-subtle);
-  border-radius: 9999px;
+  .shelf-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .shelf-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

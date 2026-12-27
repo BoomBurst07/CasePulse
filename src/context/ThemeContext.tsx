@@ -32,6 +32,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove("dark");
     }
     root.dataset.theme = theme;
+    root.style.colorScheme = theme;
     safeSetStorageItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 

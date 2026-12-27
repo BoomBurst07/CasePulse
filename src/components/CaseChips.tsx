@@ -1,16 +1,18 @@
-import React from "react";
+import React, { memo } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "motion/react";
 import {
   ArrowUpRight,
+  BookOpen,
   Briefcase,
   Building2,
   GitBranch,
   Layers,
-  Sparkles,
 } from "lucide-react";
 import type { CaseItem } from "../types/case";
 import { useCases } from "../context/CasesContext";
 import { extractCompanyLabel } from "../utils/caseLogic";
+import { EDITORIAL_EASE } from "./MotionPrimitives";
 
 interface CaseChipsProps {
   item: CaseItem;
@@ -23,7 +25,9 @@ interface CaseChipsProps {
   };
 }
 
-export function CaseChips({
+const TAP_TRANSITION = { duration: 0.12, ease: EDITORIAL_EASE };
+
+export const CaseChips = memo(function CaseChips({
   item,
   className = "",
   compact = false,
@@ -45,49 +49,32 @@ export function CaseChips({
   const domainIsActive = activeValues?.domain === item.domain;
   const professionIsActive = activeValues?.profession === item.profession;
 
-  const typeStyle: React.CSSProperties = typeIsActive
-    ? {
-        backgroundColor: "var(--accent)",
-        color: "var(--accent-ink)",
-        borderColor: "var(--accent)",
-      }
+  const typeClasses = typeIsActive
+    ? "bg-accent text-accent-ink border-accent"
     : item.questionType === "New Question"
-    ? {
-        backgroundColor: "var(--chip-new-bg)",
-        color: "var(--chip-new-ink)",
-        borderColor: "var(--chip-new-border)",
-      }
+    ? "bg-chip-new-bg text-chip-new-ink border-chip-new-border hover:border-chip-new-ink/50"
     : item.questionType === "Nuanced Take"
-    ? {
-        backgroundColor: "var(--chip-nuanced-bg)",
-        color: "var(--chip-nuanced-ink)",
-        borderColor: "var(--chip-nuanced-border)",
-      }
-    : {
-        backgroundColor: "var(--chip-real-bg)",
-        color: "var(--chip-real-ink)",
-        borderColor: "var(--chip-real-border)",
-      };
+    ? "bg-chip-nuanced-bg text-chip-nuanced-ink border-chip-nuanced-border hover:border-chip-nuanced-ink/50"
+    : "bg-chip-real-bg text-chip-real-ink border-chip-real-border hover:border-chip-real-ink/50";
 
-  const secondaryStyle = (active: boolean): React.CSSProperties =>
-    active
-      ? {
-          backgroundColor: "var(--accent)",
-          color: "var(--accent-ink)",
-          borderColor: "var(--accent)",
-        }
-      : {
-          backgroundColor: "transparent",
-          color: "var(--ink-secondary)",
-          borderColor: "var(--border-subtle)",
-        };
+  const domainClasses = domainIsActive
+    ? "bg-accent text-accent-ink border-accent"
+    : "bg-tag-domain-bg text-tag-domain-ink border-tag-domain-border hover:border-border-strong hover:text-ink-primary";
+
+  const professionClasses = professionIsActive
+    ? "bg-accent text-accent-ink border-accent"
+    : "bg-tag-profession-bg text-tag-profession-ink border-tag-profession-border hover:border-border-strong hover:text-ink-primary";
 
   const TypeIcon =
     item.questionType === "New Question"
-      ? Sparkles
+      ? BookOpen
       : item.questionType === "Nuanced Take"
       ? GitBranch
       : Building2;
+
+  const sizingClasses = compact
+    ? "min-h-[44px] md:min-h-[32px] px-2.5 py-1 text-xs"
+    : "min-h-[44px] md:min-h-[36px] px-3 py-1.5 text-xs";
 
   const typeUrl = `/explore?type=${encodeURIComponent(item.questionType)}`;
   const domainUrl = `/explore?domain=${encodeURIComponent(item.domain)}`;
@@ -95,98 +82,107 @@ export function CaseChips({
     item.profession
   )}`;
 
-  const hiddenCount =
-    compact ? (parentExists ? 1 : 0) + (companyLabel ? 1 : 0) : 0;
-
   return (
     <div
       className={`flex flex-wrap items-center gap-1.5 sm:gap-2 ${className}`}
       aria-label="Case classification tags"
     >
-      {/* 1. Primary Semantic Type Chip */}
+      {/* 1. Primary Semantic Type Pill */}
       <Link
         to={typeUrl}
-        style={typeStyle}
-        className={`inline-flex items-center gap-1.5 ${
-          compact ? "min-h-[36px] px-2.5 py-1.5" : "min-h-[44px] px-3 py-2"
-        } rounded-md border text-xs font-medium whitespace-nowrap transition-[transform,opacity,background-color] duration-150 hover:opacity-90 active:scale-[0.98]`}
+        aria-current={typeIsActive ? "true" : undefined}
+        className="inline-flex max-w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <TypeIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <span>{item.questionType}</span>
+        <motion.span
+          whileTap={{ scale: 0.97 }}
+          transition={TAP_TRANSITION}
+          className={`inline-flex items-center gap-1.5 max-w-full rounded-md border font-medium leading-none whitespace-nowrap transition-colors duration-150 ${sizingClasses} ${typeClasses}`}
+        >
+          <TypeIcon
+            className="w-3.5 h-3.5 shrink-0"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <span className="truncate">{item.questionType}</span>
+        </motion.span>
       </Link>
 
-      {/* Parent reference link for Nuanced Takes (full mode only; surfaced cleanly on compact cards) */}
-      {!compact && parentExists && (
+      {/* 2. Domain Taxonomy Pill */}
+      <Link
+        to={domainUrl}
+        aria-current={domainIsActive ? "true" : undefined}
+        className="inline-flex max-w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <motion.span
+          whileTap={{ scale: 0.97 }}
+          transition={TAP_TRANSITION}
+          className={`inline-flex items-center gap-1.5 max-w-full rounded-md border font-medium leading-none whitespace-nowrap transition-colors duration-150 ${sizingClasses} ${domainClasses}`}
+        >
+          <Layers
+            className="w-3.5 h-3.5 shrink-0 opacity-75"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <span className="truncate">{item.domain}</span>
+        </motion.span>
+      </Link>
+
+      {/* 3. Profession Taxonomy Pill */}
+      <Link
+        to={professionUrl}
+        aria-current={professionIsActive ? "true" : undefined}
+        className="inline-flex max-w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <motion.span
+          whileTap={{ scale: 0.97 }}
+          transition={TAP_TRANSITION}
+          className={`inline-flex items-center gap-1.5 max-w-full rounded-md border font-medium leading-none whitespace-nowrap transition-colors duration-150 ${sizingClasses} ${professionClasses}`}
+        >
+          <Briefcase
+            className="w-3.5 h-3.5 shrink-0 opacity-75"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <span className="truncate">{item.profession}</span>
+        </motion.span>
+      </Link>
+
+      {/* Clickable parent lineage pill for Nuanced Takes (full view; compact cards show a clickable Follows link) */}
+      {parentExists && !compact && (
         <Link
           to={`/case/${encodeURIComponent(item.evolvesFromId)}`}
-          style={{
-            backgroundColor: "transparent",
-            color: "var(--chip-nuanced-ink)",
-            borderColor: "var(--chip-nuanced-border)",
-          }}
-          className="inline-flex items-center gap-1 min-h-[44px] px-3 py-2 rounded-md border text-xs font-medium whitespace-nowrap transition-opacity duration-150 hover:opacity-80"
+          className="inline-flex max-w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span className="font-mono tabular-nums">
-            Builds on {item.evolvesFromId}
-          </span>
-          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <motion.span
+            whileTap={{ scale: 0.97 }}
+            transition={TAP_TRANSITION}
+            className={`inline-flex items-center gap-1 max-w-full rounded-md border border-chip-nuanced-border bg-elevated font-mono font-medium leading-none text-chip-nuanced-ink hover:border-chip-nuanced-ink/50 whitespace-nowrap tabular-nums transition-colors duration-150 ${sizingClasses}`}
+          >
+            <span>Builds on {item.evolvesFromId}</span>
+            <ArrowUpRight
+              className="w-3.5 h-3.5 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </motion.span>
         </Link>
       )}
 
-      {/* Company & Year tag for Real-World Cases (full mode only) */}
+      {/* Company & Year reference pill for Real-World Cases (full view) */}
       {!compact && companyLabel && (
         <Link
           to={`/explore?q=${encodeURIComponent(companyLabel.split(" · ")[0])}`}
-          style={{
-            backgroundColor: "transparent",
-            color: "var(--chip-real-ink)",
-            borderColor: "var(--chip-real-border)",
-          }}
-          className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-md border text-xs font-medium whitespace-nowrap transition-opacity duration-150 hover:opacity-80"
+          className="inline-flex max-w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span>{companyLabel}</span>
+          <motion.span
+            whileTap={{ scale: 0.97 }}
+            transition={TAP_TRANSITION}
+            className={`inline-flex items-center gap-1.5 max-w-full rounded-md border border-chip-real-border bg-elevated font-medium leading-none text-chip-real-ink hover:border-chip-real-ink/50 whitespace-nowrap transition-colors duration-150 ${sizingClasses}`}
+          >
+            <span className="truncate">{companyLabel}</span>
+          </motion.span>
         </Link>
-      )}
-
-      {/* 2. Domain Chip (hairline ghost secondary metadata; accent fill when active) */}
-      <Link
-        to={domainUrl}
-        style={secondaryStyle(domainIsActive)}
-        className={`inline-flex items-center gap-1.5 ${
-          compact ? "min-h-[36px] px-2.5 py-1.5" : "min-h-[44px] px-3 py-2"
-        } rounded-md border text-xs font-medium whitespace-nowrap transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]`}
-      >
-        <Layers className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
-        <span>{item.domain}</span>
-      </Link>
-
-      {/* 3. Profession Chip (hairline ghost secondary metadata; accent fill when active) */}
-      <Link
-        to={professionUrl}
-        style={secondaryStyle(professionIsActive)}
-        className={`inline-flex items-center gap-1.5 ${
-          compact ? "min-h-[36px] px-2.5 py-1.5" : "min-h-[44px] px-3 py-2"
-        } rounded-md border text-xs font-medium whitespace-nowrap transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]`}
-      >
-        <Briefcase
-          className="w-3.5 h-3.5 shrink-0 opacity-75"
-          aria-hidden="true"
-        />
-        <span>{item.profession}</span>
-      </Link>
-
-      {compact && hiddenCount > 0 && (
-        <span
-          className="text-[11px] font-mono text-[var(--ink-muted)] px-1 tabular-nums"
-          title={
-            parentExists
-              ? `Builds on ${item.evolvesFromId}`
-              : companyLabel || undefined
-          }
-        >
-          +{hiddenCount}
-        </span>
       )}
     </div>
   );
-}
+});
