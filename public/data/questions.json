@@ -1,5 +1,126 @@
 [
   {
+    "title": "The Micro-Batch Dilemma: Air Freight Speed vs. Domestic Warehousing",
+    "scenario": "To defend against potential regulatory tightening on the U.S. $800 de minimis customs exemption and reduce 10-day cross-border shipping delays, a fast-growing digital fashion giant established massive regional distribution centers in the United States. Transitioning from Guangzhou-based on-demand air freight (producing micro-batches of 100 units based on live app data) to bulk ocean shipping into domestic warehouses cut inbound freight costs by 45% per unit. However, within two quarters, unsold deadstock write-downs surged from 2% to 14% of gross merchandise value, eroding gross margins despite lower freight expenses.",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Ocean transit stretched replenishment lead times from 5 days to 35 days, forcing production to rely on speculative long-range demand forecasts that broke the core responsive micro-batch model and created systemic deadstock.",
+        "trapExplanation": "Correct. The retailer's fundamental competitive advantage was agile demand pull: testing tiny batches and producing only what went viral. Transitioning to slow ocean shipping forced long-range push forecasting, destroying supply-chain agility and creating massive fashion obsolescence."
+      },
+      {
+        "id": "B",
+        "text": "Domestic distribution center leases incurred triple the square-foot overhead costs of automated coastal logistics parks in China, overwhelming product gross margins.",
+        "trapExplanation": "Misdirection trap: while domestic warehouse labor and rent are higher, the scenario explicitly identifies an increase in unsold deadstock write-downs (from 2% to 14% of GMV) as the primary margin-eroding factor, which is an inventory obsolescence problem rather than a lease-expense driver."
+      },
+      {
+        "id": "C",
+        "text": "Transitioning to domestic fulfillment required adopting standard U.S. consumer return return-to-vendor terms, creating reverse-logistics freight costs that wiped out bulk shipping economies.",
+        "trapExplanation": "Plausible distractor: while reverse logistics is expensive in e-commerce, it does not explain why 14% of initial forward inventory had to be completely written down as unsold deadstock."
+      },
+      {
+        "id": "D",
+        "text": "Operating onshore fulfillment facilities legally classified the company as a domestic manufacturer, subjecting its supply chain to federal manufacturing tariffs on unfinished textiles.",
+        "trapExplanation": "Legal misconception: warehousing and distribution do not reclassify an importer as a domestic textile manufacturer, nor does it generate textile production tariffs on finished retail garments."
+      }
+    ],
+    "correctOptionIds": [
+      "A"
+    ],
+    "difficulty": "Executive",
+    "questionType": "Real-World Case",
+    "domain": "Consulting",
+    "profession": "Strategy Consultant",
+    "keyFramework": "Agile Supply Chain Decoupling Point & Lead Time",
+    "executiveDebrief": "An agile ultra-fast-fashion business model relies entirely on short lead times that allow production to follow actual customer demand signals rather than speculative forecasts. Shifting to bulk domestic warehousing via ocean shipping lowers unit shipping costs but pushes the supply-chain decoupling point back by weeks. The resulting forecasting error in high-volatility, trend-sensitive apparel creates massive excess inventory that far outweighs any per-unit logistics savings.",
+    "companyContext": "Shein (2022–2024) — Shifting from Direct-Air Cross-Border to Regional US Warehouses",
+    "evolvesFromId": "",
+    "id": "CP-021",
+    "publishedDate": "2026-12-28"
+  },
+  {
+    "title": "The Tainting Trap of the Locked Balance Sheet",
+    "scenario": "Following aggressive central bank rate hikes, a regional bank faces an unrealized mark-to-market loss of $2.2 billion on its $20 billion portfolio of 10-year Treasury bonds, all classified as Held-to-Maturity (HTM) to shield regulatory capital. A sudden panic triggered by a tech downturn causes venture depositors to withdraw $600 million within 48 hours. The Treasury desk warns that selling even a small slice of the HTM book on the open market will violate accounting standards and trigger a balance-sheet catastrophe.",
+    "format": "MSQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Pledge the HTM Treasury securities at the central bank's emergency lending facility to borrow $600 million in short-term cash at par valuation without derecognizing the underlying bonds.",
+        "trapExplanation": "Correct. Pledging securities as collateral for secured borrowing raises immediate liquidity without triggering a sale or transfer, leaving the HTM classification intact."
+      },
+      {
+        "id": "B",
+        "text": "Execute bilateral repurchase agreements (repos) with wholesale institutional counterparties, providing the HTM bonds as collateral for short-term liquidity while retaining ultimate ownership.",
+        "trapExplanation": "Correct. A repurchase agreement is legally and accounting-wise treated as a collateralized loan rather than a disposition, thereby bypassing the ASC 320 tainting rule."
+      },
+      {
+        "id": "C",
+        "text": "Sell $600 million of the shortest-duration HTM bonds on the open secondary market, utilizing the statutory 5% portfolio materiality safe harbor.",
+        "trapExplanation": "Dangerous misconception: ASC 320 contains no general '5% safe harbor' for sales motivated by liquidity runs. Selling any HTM bonds outside extreme statutory exceptions 'taints' the entire remaining $19.4 billion portfolio, forcing reclassification to Available-for-Sale (AFS) and immediately wiping $2.2 billion from equity."
+      },
+      {
+        "id": "D",
+        "text": "Reclassify $600 million of the HTM bonds into the Trading category before selling them to utilize the realized tax loss against current-year corporate taxable income.",
+        "trapExplanation": "Regulatory compliance trap: selective transfers out of HTM into Trading are strictly prohibited under GAAP and would immediately taint the remaining HTM portfolio, triggering an immediate mark-to-market write-down of the entire book."
+      }
+    ],
+    "correctOptionIds": [
+      "A",
+      "B"
+    ],
+    "difficulty": "Executive",
+    "questionType": "Nuanced Take",
+    "domain": "Finance",
+    "profession": "Financial Analyst",
+    "keyFramework": "ASC 320 HTM Tainting Rule & Collateralized Liquidity",
+    "executiveDebrief": "Selling even a fraction of an HTM portfolio to satisfy unexpected depositor runs violates the stated intent to hold to maturity under ASC 320. Doing so 'taints' the entire portfolio, forcing the bank to reclassify the remaining assets to Available-for-Sale and immediately recognize all unrealized losses against common equity, often driving technical insolvency. The only viable path is non-sale liquidity: pledging the bonds as collateral through repurchase agreements or central bank lending facilities.",
+    "companyContext": "",
+    "evolvesFromId": "CP-013",
+    "id": "CP-020",
+    "publishedDate": "2026-12-28"
+  },
+  {
+    "title": "The Customized Enterprise Software Bundling Dilemma",
+    "scenario": "In Q4, Apex Enterprise Solutions signed a $5,000,000 contract comprising three components: an on-premises enterprise software license ($3,000,000 standalone list price), proprietary implementation and heavy customization services ($1,500,000 standalone), and two years of post-implementation maintenance ($500,000 standalone). The customer cannot use the software without the proprietary customization, which requires nine months of specialized engineering across fiscal years. Facing pressure from the VP of Sales to book the $3,000,000 license immediately upon electronic delivery of the software key to hit annual sales bonuses, the Senior Accountant must establish the compliant revenue recognition schedule.",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Recognize the $3,000,000 license revenue immediately in Q4 upon electronic delivery of the license key, while deferring the remaining $2,000,000 over the service and maintenance periods.",
+        "trapExplanation": "Classic sales-driven trap: under ASC 606, a license cannot be treated as a distinct performance obligation if the accompanying customization significantly modifies the software and is essential to its functionality."
+      },
+      {
+        "id": "B",
+        "text": "Combine the license and customization into a single performance obligation and recognize revenue over time as customization milestones are delivered, while accounting for maintenance as a separate obligation recognized over its two-year term.",
+        "trapExplanation": "Correct. Because the software and customization services are not capable of being distinct within the context of the contract, ASC 606 requires bundling them into one obligation recognized over the implementation period, while maintenance remains a distinct post-go-live service."
+      },
+      {
+        "id": "C",
+        "text": "Defer all $5,000,000 in contract value until the entire two-year maintenance period concludes, recognizing revenue in full upon contract expiration.",
+        "trapExplanation": "Overly conservative error: maintenance is distinct from the software implementation and should be recognized straight-line over its active coverage period rather than delayed to the contract end."
+      },
+      {
+        "id": "D",
+        "text": "Recognize the full $4,500,000 implementation and license value under the completed-contract method upon go-live in month nine, while expensing all engineering labor costs immediately in Q4.",
+        "trapExplanation": "Accounting mismatch trap: modern ASC 606 requires recognizing revenue over time using input or output measures (e.g., percentage of completion) and capitalizing directly attributable fulfillment costs rather than expensing them upfront."
+      }
+    ],
+    "correctOptionIds": [
+      "B"
+    ],
+    "difficulty": "Intermediate",
+    "questionType": "New Question",
+    "domain": "Accounting",
+    "profession": "Accountant",
+    "keyFramework": "ASC 606 Distinct Performance Obligations",
+    "executiveDebrief": "Under ASC 606, if a software license requires significant proprietary customization before it can deliver its promised utility, it is not distinct from the implementation service. Treating the license as standalone artificially front-loads revenue, misleads stakeholders, and invites audit restatements. Bundling the license and customization into an over-time performance obligation while keeping post-go-live maintenance distinct satisfies accounting standards and matches economic reality.",
+    "companyContext": "",
+    "evolvesFromId": "",
+    "id": "CP-019",
+    "publishedDate": "2026-12-28"
+  },
+  {
     "id": "CP-001",
     "publishedDate": "2026-12-10",
     "title": "Profitable on Paper, Short on Cash",
