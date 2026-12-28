@@ -1,0 +1,67 @@
+name: Daily Business Cases Generator
+
+on:
+  schedule:
+    # Runs daily around 00:30 UTC (~6:00 AM IST)
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+    inputs:
+      force_run:
+        description: "Force generate even if today's batch already exists (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate today's non-repetitive business cases
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE_RUN: ${{ github.event.inputs.force_run || 'false' }}
+        run: python scripts/generate_daily_cases.py
+
+      - name: Commit and push updated JSON safely
+        id: commit_step
+        run: |
+          git config user.name "CasePulse Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add public/data/questions.json
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new cases to commit."
+          else
+            git commit -m "chore: add daily business cases ($(date -u +'%Y-%m-%d'))"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "${GITHUB_REF_NAME}"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger Vercel Deploy Hook
+        if: steps.commit_step.outputs.changed == 'true'
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
+            curl -fsS -X POST "$VERCEL_DEPLOY_HOOK"
+            echo ""
+            echo "Triggered Vercel rebuild via Deploy Hook."
+          else
+            echo "VERCEL_DEPLOY_HOOK not set; relying on standard GitHub-Vercel webhook."
+          fi
