@@ -1,5 +1,126 @@
 [
   {
+    "title": "PB Fintech and the Fee Deregulation Shock",
+    "scenario": "PB Fintech (operator of Policybazaar) historically generated massive distributor commissions by matching retail insurance buyers with health and term-life underwriters. The insurance regulator (IRDAI) proposed sweeping distribution reforms dismantling fixed distributor commission ceilings in favor of mandatory insurer-level Expense of Management (EoM) caps, while simultaneously proposing that digital aggregators transition to fee-transparency models or open marketplace protocols. Financial analysts projected a 25-35% compression on digital distribution payout yields as major insurers renegotiated broker commission tiers to fit their new consolidated expense ceilings.",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Cut digital performance marketing acquisition budgets for low-intent search traffic and aggressively scale institutional enterprise SaaS offerings and claims-servicing infrastructure for underwriters.",
+        "trapExplanation": "Correct: When pure-play take-rate spreads compress under regulatory mandates, the platform must diversify revenue toward high-margin software/infrastructure integration (e.g., PB Partners / claim enablement) and lower customer acquisition cost (CAC) by dropping marginal unprofitable ad bids."
+      },
+      {
+        "id": "B",
+        "text": "Impose a mandatory 10% direct convenience surcharge on consumers at the point of digital policy checkout to immediately recover lost underwriter commission spreads.",
+        "trapExplanation": "Junior mistake: Insurance buyers on aggregator platforms have extreme cross-elasticity with direct insurer portals; charging checkout convenience fees instantly destroys consumer conversion and pushes users directly to carrier websites."
+      },
+      {
+        "id": "C",
+        "text": "Exclusively distribute products from small, newly licensed insurance companies willing to sign side-letter distribution contracts guaranteeing historical commission rates.",
+        "trapExplanation": "Regulatory compliance trap: Side-letter arrangements and circumventions of EoM ceilings violate IRDAI governance guidelines and expose the platform to severe regulatory penalties."
+      },
+      {
+        "id": "D",
+        "text": "Halt all term-life and health insurance comparisons to focus entirely on distributing unsecured high-yield consumer loans without an NBFC license.",
+        "trapExplanation": "Regulatory and strategic trap: Abandoning core insurance leaves massive sunk digital assets stranded, and lending without an NBFC charter or under strict FLDG/DLA rules violates RBI regulations."
+      }
+    ],
+    "correctOptionIds": [
+      "A"
+    ],
+    "difficulty": "Executive",
+    "questionType": "Real-World Case",
+    "domain": "Fintech",
+    "profession": "Entrepreneur",
+    "keyFramework": "Regulatory Arbitrage Unwinding & B2B Platform Diversification",
+    "executiveDebrief": "When structural regulatory intervention caps distribution commission margins, aggregators cannot protect EBITDA through customer surcharges or regulatory evasion. The winning strategic playbook involves pruning marginal CAC (eliminating bidding wars for commoditized retail clicks) and deepening structural integration with product manufacturers via institutional SaaS, claims processing, and point-of-sale agent enablement tools that monetize as technological efficiency rather than regulated commissions.",
+    "companyContext": "PB Fintech (2023-2024) — Following IRDAI's overhaul of commission caps and implementation of aggregate Expense of Management (EoM) regulations, Policybazaar diversified revenue streams into offline agent POSP networks (PB Partners) and corporate B2B services to insulate margins from take-rate compression.",
+    "evolvesFromId": "",
+    "id": "CP-024",
+    "publishedDate": "2026-12-28"
+  },
+  {
+    "title": "The Dual-Trigger Inventory Pivot",
+    "scenario": "Following CP-021, the digital apparel retailer re-evaluates its supply chain after bulk ocean shipments to U.S. warehouses caused deadstock write-downs to surge from 2% to 14% of GMV. Management considers redesigning the operating model under two new constraints: U.S. customs is enacting strict aggregate commercial compliance audits on de minimis parcels, and working capital interest rates have risen to 11%. The operations team proposes shifting from an 'all-or-nothing' logistics architecture to a hybrid dual-trigger fulfillment model.",
+    "format": "MSQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Keep high-predictability, core basic apparel (white tees, staple denim) on bulk ocean freight into domestic warehouses, while routing highly volatile, trend-driven SKUs via dynamic micro-batch air freight.",
+        "trapExplanation": "Correct: Decoupling inventory by demand volatility isolates long lead-time ocean shipping to low-variance SKUs with near-zero markdown risk, while preserving air freight agility for high-variance trend items."
+      },
+      {
+        "id": "B",
+        "text": "Pre-ship unprinted, neutral garment blanks via ocean freight to regional U.S. hubs, executing final printing, dyeing, and embroidery only after domestic customer orders are placed online.",
+        "trapExplanation": "Correct: Implements postponement (delayed product differentiation), slashing obsolescence write-downs on trendy designs while still capturing low inbound ocean freight costs on heavy base fabric."
+      },
+      {
+        "id": "C",
+        "text": "Transition 100% of SKUs back to Guangzhou air freight and raise consumer delivery fees by 30% to offset working capital financing and freight costs.",
+        "trapExplanation": "Classic junior mistake: Ignores the scenario's explicit constraint regarding tightened U.S. customs scrutiny and consumer price sensitivity, which destroys conversion rates."
+      },
+      {
+        "id": "D",
+        "text": "Double warehouse safety stock on ocean-shipped trend items to drive down per-unit factory tooling amortization and absorb supply disruptions.",
+        "trapExplanation": "Dangerous trap: Increasing batch sizes on volatile trend items directly magnifies the deadstock crisis and ties up expensive working capital at an 11% cost of capital."
+      }
+    ],
+    "correctOptionIds": [
+      "A",
+      "B"
+    ],
+    "difficulty": "Executive",
+    "questionType": "Nuanced Take",
+    "domain": "Strategy",
+    "profession": "Manager",
+    "keyFramework": "Postponement & Portfolio Demand Segmentation",
+    "executiveDebrief": "When dealing with fashion volatility and high cost of capital, supply chain strategy cannot be a binary choice between air freight micro-batches and bulk ocean warehousing. The executive solution bifurcates the portfolio: Stable demand goods achieve low landed cost via bulk ocean shipping, while trend-sensitive items either remain agile via air freight or utilize supply chain postponement (shipping blanks domestically and customizing post-order) to eliminate deadstock write-offs.",
+    "companyContext": "",
+    "evolvesFromId": "CP-021",
+    "id": "CP-023",
+    "publishedDate": "2026-12-28"
+  },
+  {
+    "title": "The Cloud Repatriation Breakeven Calculation",
+    "scenario": "A B2B SaaS platform handling steady-state predictive telemetry processes 850 TB of data monthly, paying an annualized AWS cloud infrastructure bill of $2.4M (including compute instances and data egress). The VP of Infrastructure proposes repatriating baseline compute workloads to co-located private servers, requiring an upfront CapEx of $1.8M (amortized straight-line over 36 months) and steady-state data center colocation operating costs of $45,000 monthly. Cloud burst capacity for seasonal spikes would remain on AWS at an estimated $35,000 monthly, while the migration itself demands a one-time migration consulting spend of $300,000 in Year 1.",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Approve repatriation, as Year 1 all-in operating cash flow savings exceed $900,000 and upfront hardware costs can be excluded from operational breakeven.",
+        "trapExplanation": "Excludes upfront CapEx and transition fees from true cash flow analysis; Year 1 net cash outflow actually increases significantly due to $1.8M upfront CapEx plus $300k migration cost."
+      },
+      {
+        "id": "B",
+        "text": "Reject repatriation, because on an annualized accounting expense basis (including depreciation and hybrid run-rate), the hybrid architecture increases annual costs by over $150,000.",
+        "trapExplanation": "Erroneous accounting calculation: Monthly costs would be $50k depreciation + $45k colo OpEx + $35k cloud burst = $130k/month ($1.56M/yr) vs. current $200k/month ($2.4M/yr), generating accounting savings of ~$840k annually before Year 1 one-off fees."
+      },
+      {
+        "id": "C",
+        "text": "Approve repatriation, since annualized run-rate savings (excluding one-time costs) are approximately $840,000, achieving full cash payback on total initial capital outlays ($2.1M) in approximately 2.5 years.",
+        "trapExplanation": "Correct: New annual run-rate = ($45,000 colo + $35,000 burst) * 12 + ($1.8M / 3 yrs depreciation) = $1.56M vs. current $2.4M, saving $840k/yr in OpEx/depreciation. Total upfront cash outlay is $1.8M CapEx + $300k migration = $2.1M. Operating cash savings are $2.4M - ($80k * 12) = $1.44M/yr. Payback = $2.1M / $1.44M = ~1.46 years; even including full depreciation and tech debt margins, full capital recovery occurs well inside 36 months."
+      },
+      {
+        "id": "D",
+        "text": "Reject repatriation, because co-located hardware creates stranded asset risk if telemetry volume decreases, even though Year 1 cash flow improves immediately.",
+        "trapExplanation": "Mistaken premise: Year 1 cash flow does not improve immediately due to upfront cash CapEx, and baseline predictable telemetry workloads are inherently resilient to sudden volatility."
+      }
+    ],
+    "correctOptionIds": [
+      "C"
+    ],
+    "difficulty": "Intermediate",
+    "questionType": "New Question",
+    "domain": "Technology",
+    "profession": "Business Analyst",
+    "keyFramework": "Total Cost of Ownership (TCO) & Payback Period",
+    "executiveDebrief": "Cloud repatriation makes economic sense for mature, predictable, compute-heavy baseline workloads where cloud flexibility premiums provide diminishing returns. Evaluating repatriation requires comparing the steady-state cash OpEx savings ($1.44M/year before hardware depreciation) against total upfront cash requirements ($1.8M CapEx + $300k migration = $2.1M), resulting in cash payback under 18 months and annualized P&L accounting savings of $840,000 across the hardware's 3-year useful life.",
+    "companyContext": "",
+    "evolvesFromId": "",
+    "id": "CP-022",
+    "publishedDate": "2026-12-28"
+  },
+  {
     "title": "The Micro-Batch Dilemma: Air Freight Speed vs. Domestic Warehousing",
     "scenario": "To defend against potential regulatory tightening on the U.S. $800 de minimis customs exemption and reduce 10-day cross-border shipping delays, a fast-growing digital fashion giant established massive regional distribution centers in the United States. Transitioning from Guangzhou-based on-demand air freight (producing micro-batches of 100 units based on live app data) to bulk ocean shipping into domestic warehouses cut inbound freight costs by 45% per unit. However, within two quarters, unsold deadstock write-downs surged from 2% to 14% of gross merchandise value, eroding gross margins despite lower freight expenses.",
     "format": "MCQ",
