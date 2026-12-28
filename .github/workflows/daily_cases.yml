@@ -2,8 +2,10 @@ name: Daily Business Cases Generator
 
 on:
   schedule:
-    # Runs daily around 00:30 UTC (~6:00 AM IST)
+    # Primary daily run around 00:30 UTC (~6:00 AM IST)
     - cron: "30 0 * * *"
+    # Backup retry around 06:30 UTC (~12:00 PM IST); skips cleanly if morning run succeeded
+    - cron: "30 6 * * *"
   workflow_dispatch:
     inputs:
       force_run:
@@ -13,10 +15,13 @@ on:
 
 permissions:
   contents: write
+  actions: write
+  issues: write
 
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,6 +32,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
@@ -35,7 +41,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FORCE_RUN: ${{ github.event.inputs.force_run || 'false' }}
-        run: python scripts/generate_daily_cases.py
+        run: python scripts/generate_daily_cases.py --max-retries 2
 
       - name: Commit and push updated JSON safely
         id: commit_step
@@ -65,3 +71,47 @@ jobs:
           else
             echo "VERCEL_DEPLOY_HOOK not set; relying on standard GitHub-Vercel webhook."
           fi
+
+      - name: Keep scheduled workflow active (monthly keepalive)
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$(date -u +'%d')" = "01" ]; then
+            gh api \
+              --method PUT \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/daily_cases.yml/enable" \
+              || echo "Workflow enable check skipped (may already be active)."
+            echo "Monthly workflow keepalive ping completed."
+          else
+            echo "Not the 1st of the month; skipping monthly keepalive."
+          fi
+
+      - name: Open emergency GitHub Issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+          CRON_SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ "${EVENT_NAME}" = "schedule" ] && [ "${CRON_SCHEDULE}" = "30 0 * * *" ]; then
+            echo "Primary morning run failed; suppressing alert until the 06:30 UTC (~12:00 PM IST) backup run retries."
+            exit 0
+          fi
+          TODAY_IST="$(TZ=Asia/Kolkata date +'%Y-%m-%d')"
+          ISSUE_TITLE="[CasePulse Agent] Daily generation failed (${TODAY_IST})"
+          if gh issue list --repo "${GITHUB_REPOSITORY}" --state open --limit 100 --json title --jq '.[].title' | grep -Fqx "${ISSUE_TITLE}"; then
+            echo "Alert issue already open for ${TODAY_IST}; skipping duplicate."
+            exit 0
+          fi
+          BODY="$(cat <<EOF
+          The CasePulse autonomous daily case generator failed on ${TODAY_IST} (IST).
+
+          - Trigger: \`${EVENT_NAME}\` (${CRON_SCHEDULE:-manual})
+          - Failed Run Logs: ${RUN_URL}
+
+          If this was triggered by the 06:30 UTC (~12:00 PM IST) backup schedule, both today's morning and backup runs need attention.
+          EOF
+          )"
+          gh issue create --repo "${GITHUB_REPOSITORY}" --title "${ISSUE_TITLE}" --body "${BODY}"

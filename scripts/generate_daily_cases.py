@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypeVar
 
 from google import genai
 from google.genai import types
@@ -21,9 +21,13 @@ DATA_FILE = Path("public/data/questions.json")
 
 MODELS_BY_PRIORITY = [
     "gemini-3.8-flash",
+    "gemini-helium",
     "gemini-4-hydrogen",
+    "gemini-3.6-flash",
     "gemini-3.5-flash-lite",
 ]
+
+RETRY_SLEEP_SECONDS = 13
 
 DOMAINS = [
     "Finance",
@@ -54,6 +58,8 @@ RSS_QUERIES = [
     "India startup IPO profitability accounting audit",
     "enterprise SaaS churn acquisition margin pressure",
 ]
+
+SchemaT = TypeVar("SchemaT", bound=BaseModel)
 
 
 class QuestionOption(BaseModel):
@@ -112,6 +118,26 @@ class GeneratedCase(BaseModel):
 
 class DailyBatch(BaseModel):
     questions: list[GeneratedCase] = Field(min_length=3, max_length=3)
+
+
+class CaseCritique(BaseModel):
+    index: int = Field(description="0-based index of the candidate case being reviewed.")
+    needs_revision: bool = Field(
+        description=(
+            "True ONLY if the case has a math/accounting error, ambiguous or wrong "
+            "correctOptionIds for its format, weak/trivial distractors, or an unclear executiveDebrief."
+        )
+    )
+    issues: list[str] = Field(
+        description="Specific defects found (empty list when needs_revision is false)."
+    )
+    fix_instructions: str = Field(
+        description="Targeted repair instructions preserving questionType, evolvesFromId, and core dilemma. Empty string when needs_revision is false."
+    )
+
+
+class BatchCritique(BaseModel):
+    reviews: list[CaseCritique]
 
 
 def fetch_free_business_news(limit: int = 8) -> list[str]:
@@ -261,33 +287,189 @@ DO-NOT-REPEAT BLOCKLIST (never repeat these titles, companies, or core dilemmas)
 """.strip()
 
 
-def generate_batch(prompt: str) -> DailyBatch:
-    if not os.getenv("GEMINI_API_KEY"):
-        raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
+def build_critic_prompt(candidates: list[GeneratedCase]) -> str:
+    payload = [
+        {"index": idx, "case": case.model_dump()}
+        for idx, case in enumerate(candidates)
+    ]
+    return f"""
+You are a ruthless senior business-school editor and quantitative reviewer auditing candidate cases before publication.
 
-    client = genai.Client()
-    last_error = None
+Audit EVERY candidate case below (return one review object per index, 0 through {len(candidates) - 1}) strictly on these 3 checks:
+1. Mathematical / accounting accuracy: verify every calculation, percentage, ratio, sign, unit, and cash-flow/P&L/balance-sheet claim if numbers appear.
+2. Unambiguous correct answer(s) matching format: MCQ must have EXACTLY 1 unmistakably best option; MSQ must have 2 or 3 unmistakably correct options with no defensible distractor wrongly excluded.
+3. Non-trivial, realistic distractors and crisp executiveDebrief: every distractor must reflect a plausible judgment error with a clear trapExplanation, and executiveDebrief must concisely explain why the winning answer(s) hold in practice.
 
-    for model_name in MODELS_BY_PRIORITY:
-        for attempt in range(1, 3):
+Set needs_revision=true ONLY for concrete, material defects that reduce accuracy, fairness, or rigor. Do NOT nitpick harmless phrasing preferences.
+
+CANDIDATE CASES:
+{json.dumps(payload, indent=2, ensure_ascii=False)}
+""".strip()
+
+
+def build_repair_prompt(case: GeneratedCase, critique: CaseCritique) -> str:
+    issues_text = "\n".join(f"- {issue}" for issue in critique.issues) or "- See fix instructions."
+    return f"""
+You are revising ONE business case flagged by the Critic Agent. Apply the targeted fixes cleanly while preserving rigor and schema validity.
+
+MANDATORY PRESERVATION RULES:
+- Keep questionType EXACTLY '{case.questionType}'.
+- Keep evolvesFromId EXACTLY '{case.evolvesFromId}'.
+- If questionType is 'Real-World Case', keep a non-empty companyContext formatted 'Company Name (Year) — What actually happened'. Otherwise keep companyContext as ''.
+- Keep option IDs starting sequentially from 'A' (4 or 5 options).
+- Keep format matching correctOptionIds count (MCQ = 1, MSQ = 2 or 3).
+- Verify all numbers, arithmetic, and accounting logic double-checked.
+
+CRITIC ISSUES:
+{issues_text}
+
+FIX INSTRUCTIONS:
+{critique.fix_instructions}
+
+ORIGINAL CASE:
+{json.dumps(case.model_dump(), indent=2, ensure_ascii=False)}
+""".strip()
+
+
+def call_gemini_structured(
+    client: genai.Client,
+    prompt: str,
+    response_schema: type[SchemaT],
+    temperature: float,
+    max_retries: int,
+    step_label: str,
+) -> SchemaT:
+    last_error: Exception | None = None
+    total_models = len(MODELS_BY_PRIORITY)
+
+    for model_idx, model_name in enumerate(MODELS_BY_PRIORITY):
+        for attempt in range(1, max_retries + 1):
             try:
-                print(f"[INFO] Calling {model_name} (attempt {attempt})...")
+                print(
+                    f"[INFO] [{step_label}] Calling {model_name} "
+                    f"(attempt {attempt}/{max_retries})..."
+                )
                 response = client.models.generate_content(
                     model=model_name,
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
-                        response_schema=DailyBatch,
-                        temperature=0.85,
+                        response_schema=response_schema,
+                        temperature=temperature,
                     ),
                 )
-                return DailyBatch.model_validate_json(response.text)
+                if not response.text:
+                    raise ValueError("Empty response text received from Gemini.")
+                return response_schema.model_validate_json(response.text)
             except Exception as exc:
                 last_error = exc
-                print(f"[WARN] {model_name} attempt {attempt} failed: {exc}")
-                time.sleep(13)
+                print(f"[WARN] [{step_label}] {model_name} attempt {attempt} failed: {exc}")
+                is_final = model_idx == total_models - 1 and attempt == max_retries
+                if not is_final:
+                    print(f"[INFO] Pausing {RETRY_SLEEP_SECONDS}s before next retry...")
+                    time.sleep(RETRY_SLEEP_SECONDS)
 
-    raise RuntimeError(f"All free-tier models failed. Last error: {last_error}")
+    raise RuntimeError(
+        f"[{step_label}] All free-tier models failed after {max_retries} attempt(s) each. "
+        f"Last error: {last_error}"
+    )
+
+
+def generate_batch(client: genai.Client, prompt: str, max_retries: int) -> DailyBatch:
+    return call_gemini_structured(
+        client=client,
+        prompt=prompt,
+        response_schema=DailyBatch,
+        temperature=0.85,
+        max_retries=max_retries,
+        step_label="Writer",
+    )
+
+
+def critique_and_repair_cases(
+    client: genai.Client,
+    candidates: list[GeneratedCase],
+    existing: list[dict],
+    base_ids: set[str],
+    max_retries: int,
+) -> list[GeneratedCase]:
+    verified = list(candidates)
+    if not verified:
+        return verified
+
+    try:
+        critique_result = call_gemini_structured(
+            client=client,
+            prompt=build_critic_prompt(verified),
+            response_schema=BatchCritique,
+            temperature=0.2,
+            max_retries=max_retries,
+            step_label="Critic",
+        )
+    except Exception as exc:
+        print(f"[WARN] [Critic] Skipped due to error ({exc}); keeping locally validated candidates.")
+        return verified
+
+    seen_indices: set[int] = set()
+    for review in critique_result.reviews:
+        idx = review.index
+        if idx in seen_indices or not (0 <= idx < len(verified)):
+            continue
+        seen_indices.add(idx)
+
+        original = verified[idx]
+        if not review.needs_revision:
+            print(f"[CRITIC] Approved candidate {idx}: '{original.title}'")
+            continue
+
+        print(
+            f"[CRITIC] Flagged candidate {idx} ('{original.title}') for revision: "
+            f"{'; '.join(review.issues) or review.fix_instructions}"
+        )
+
+        # Single targeted auto-repair pass per flagged case
+        try:
+            repaired = call_gemini_structured(
+                client=client,
+                prompt=build_repair_prompt(original, review),
+                response_schema=GeneratedCase,
+                temperature=0.4,
+                max_retries=max_retries,
+                step_label=f"Repair-{idx}",
+            )
+        except Exception as exc:
+            print(
+                f"[WARN] [Repair-{idx}] Failed ({exc}); retaining original validated candidate "
+                f"'{original.title}'."
+            )
+            continue
+
+        if repaired.questionType != original.questionType:
+            print(
+                f"[WARN] [Repair-{idx}] Changed questionType "
+                f"('{original.questionType}' -> '{repaired.questionType}'); retaining original."
+            )
+            continue
+        if original.questionType == "Nuanced Take" and repaired.evolvesFromId != original.evolvesFromId:
+            print(
+                f"[WARN] [Repair-{idx}] Altered evolvesFromId "
+                f"('{original.evolvesFromId}' -> '{repaired.evolvesFromId}'); retaining original."
+            )
+            continue
+
+        sibling_dicts = [c.model_dump() for j, c in enumerate(verified) if j != idx]
+        ok, reason = validate_case(repaired, existing + sibling_dicts, base_ids)
+        if not ok:
+            print(
+                f"[WARN] [Repair-{idx}] Repaired candidate failed validation ({reason}); "
+                f"retaining original '{original.title}'."
+            )
+            continue
+
+        verified[idx] = repaired
+        print(f"[REPAIR] Verified revised candidate {idx}: '{repaired.title}'")
+
+    return verified
 
 
 def main() -> None:
@@ -295,9 +477,18 @@ def main() -> None:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Generate and validate cases without modifying public/data/questions.json.",
+        help="Generate, critique, and validate cases without modifying public/data/questions.json.",
+    )
+    parser.add_argument(
+        "--max-retries",
+        type=int,
+        default=2,
+        help="Maximum retry attempts per model before falling back (default: 2).",
     )
     args = parser.parse_args()
+
+    if args.max_retries < 1:
+        parser.error("--max-retries must be at least 1.")
 
     existing = load_existing_questions()
     ist = timezone(timedelta(hours=5, minutes=30))
@@ -307,6 +498,9 @@ def main() -> None:
     if already_today >= 3 and os.getenv("FORCE_RUN", "").lower() != "true" and not args.dry_run:
         print(f"[INFO] {already_today} cases already exist for {today_ist}. Skipping.")
         return
+
+    if not os.getenv("GEMINI_API_KEY"):
+        raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
 
     base_candidates = [q for q in existing if q.get("questionType") != "Nuanced Take" and q.get("id")]
     base_question = random.choice(base_candidates) if base_candidates else None
@@ -324,29 +518,42 @@ def main() -> None:
         news_headlines=headlines,
     )
 
-    batch = generate_batch(prompt)
-    next_num = next_case_number(existing)
-    new_records: list[dict] = []
+    client = genai.Client()
+    batch = generate_batch(client, prompt, max_retries=args.max_retries)
 
+    validated_candidates: list[GeneratedCase] = []
+    validated_dicts: list[dict] = []
     for case in batch.questions:
-        ok, reason = validate_case(case, existing + new_records, base_ids)
+        ok, reason = validate_case(case, existing + validated_dicts, base_ids)
         if not ok:
             print(f"[SKIP] Rejected '{case.title}': {reason}")
             continue
+        validated_candidates.append(case)
+        validated_dicts.append(case.model_dump())
 
+    if not validated_candidates:
+        raise RuntimeError("No valid non-repetitive cases passed validation in this run.")
+
+    verified_candidates = critique_and_repair_cases(
+        client=client,
+        candidates=validated_candidates,
+        existing=existing,
+        base_ids=base_ids,
+        max_retries=args.max_retries,
+    )
+
+    next_num = next_case_number(existing)
+    new_records: list[dict] = []
+    for case in verified_candidates:
         record = case.model_dump()
         record["id"] = f"CP-{next_num:03d}"
         record["publishedDate"] = today_ist
         new_records.append(record)
-        base_ids.add(record["id"])
         next_num += 1
         print(
             f"[OK] Prepared {record['id']} | {record['questionType']} | "
             f"{record['domain']} | {record['profession']} | {record['title']}"
         )
-
-    if not new_records:
-        raise RuntimeError("No valid non-repetitive cases passed validation in this run.")
 
     if args.dry_run:
         print(f"[DRY-RUN] Validated {len(new_records)} cases successfully. File not modified.")
