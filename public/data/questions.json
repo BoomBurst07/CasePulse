@@ -1,5 +1,131 @@
 [
   {
+    "title": "Buying the Rails: Stripe's $1.1 Billion Stablecoin Bet",
+    "scenario": "A global payments infrastructure giant processing over $1 trillion in annual payment volume sees rapid enterprise demand for instant, low-cost cross-border settlement in emerging markets where wire fees and FX volatility erode merchant margins. Leadership evaluates spending $1.1 billion to acquire a fast-growing stablecoin orchestration API startup that supports multi-issuer routing, compliant fiat on/off-ramps, and unified developer tooling across key jurisdictions. Skeptical board members question paying $1.1 billion versus three cheaper upfront options: building the orchestration stack and global licenses internally over 24 to 30 months, signing an exclusive partnership with a single regulated stablecoin issuer, or launching a proprietary closed-loop coin limited to the company's merchant network. As the Product Manager leading global payment rails, which recommendation best protects long-term platform neutrality, developer lock-in, and margin?",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Sign an exclusive partnership with a single leading stablecoin issuer to white-label its wallet API for minimal upfront cash expenditure.",
+        "trapExplanation": "Single-vendor lock-in trap: Cedes the orchestration data layer and economics to one issuer. If enterprise buyers demand competing stablecoins, alternative blockchains, or local liquidity corridors, an exclusive tie-up blocks routing flexibility and exposes the platform to sudden regulatory or counterparty risk."
+      },
+      {
+        "id": "B",
+        "text": "Reject the $1.1 billion price tag and build a multi-chain orchestration engine, bank-partner network, and multi-jurisdictional licensing stack entirely in-house.",
+        "trapExplanation": "Build-bias and time-to-market trap: Underestimates the 24 to 36+ month drag of regulatory licensing, bank off-ramp negotiations, and edge-case compliance engineering. While building internally, agile competitors capture emerging-market cross-border volume and lock enterprises into rival API workflows."
+      },
+      {
+        "id": "C",
+        "text": "Proceed with the $1.1 billion acquisition to immediately own a neutral, multi-issuer stablecoin orchestration layer and compliance stack that embeds natively across the platform's global distribution.",
+        "trapExplanation": "Correct: Compresses years of regulatory licensing and bank-ramp integration into immediate execution while preserving multi-issuer and multi-chain neutrality. Distributing a unified API layer across a $1T+ merchant base captures recurring orchestration margin and builds durable switching costs."
+      },
+      {
+        "id": "D",
+        "text": "Launch a proprietary closed-loop stablecoin restricted to internal merchant-to-merchant transfers to capture 100% of reserve interest yield.",
+        "trapExplanation": "Walled-garden trap: Merchants need open interoperability to pay outside suppliers, contractors, and local bank accounts worldwide. A closed-loop coin triggers severe cold-start friction and adds heavy proprietary reserve-issuer regulatory scrutiny without solving cross-border orchestration."
+      }
+    ],
+    "correctOptionIds": [
+      "C"
+    ],
+    "difficulty": "Intermediate",
+    "questionType": "Real-World Case",
+    "domain": "Technology",
+    "profession": "Product Manager",
+    "keyFramework": "Build-vs-Buy-vs-Partner & API Platform Neutrality",
+    "executiveDebrief": "In regulated payments infrastructure, the strategic moat lies in owning the neutral orchestration layer—not marrying a single token issuer or trapping funds inside a closed network. While $1.1 billion looks steep on paper relative to internal engineering payroll, buying an established orchestration API purchases irreplaceable time-to-market, multi-jurisdictional licensing, and working fiat off-ramps that take years to assemble organically. Immediately plugging those rails into an existing $1T+ merchant distribution engine turns stablecoin settlement into a defensible global product line before competitors can entrench.",
+    "companyContext": "Stripe (2024–2025) — Announced a $1.1 billion acquisition of stablecoin orchestration startup Bridge in October 2024 (closed February 2025), its largest acquisition to date, to embed interoperable multi-rail stablecoin APIs and cross-border settlement infrastructure across its global platform.",
+    "evolvesFromId": "",
+    "id": "CP-027",
+    "publishedDate": "2026-12-30"
+  },
+  {
+    "title": "After De Minimis Dies: Liquidity Triage and Customs Arbitrage",
+    "scenario": "Building on CP-021, lawmakers eliminate the U.S. $800 de minimis exemption on Chinese-origin apparel, imposing a 25% tariff plus a $2.50 formal entry fee per individual parcel—turning a typical $35 two-item DTC parcel ($11 factory cost) into an $11.25 customs hit, more than the goods cost to manufacture. Meanwhile, the company is trapped with $180 million in excess U.S. seasonal inventory and $42 million per year in non-cancellable 5-year domestic warehouse leases. Its revolving credit lender threatens covenant default unless management frees $90 million in liquidity within 120 days, while a leaner rival announces duty-free nearshored production in Central America. As an external turnaround Advisor to the board, which TWO actions must you recommend together?",
+    "format": "MSQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Revert 70% of SKUs back to Guangzhou-to-consumer micro-batch air parcels to eliminate deadstock risk, absorbing the 25% tariff and $2.50 per-parcel fee as a temporary customer-acquisition expense.",
+        "trapExplanation": "Obsolete-playbook trap: Applies the pre-reform CP-021 solution to a broken unit-economic regime. Paying $11.25 in duties and entry fees on a $35 parcel ($11 factory cost) permanently destroys contribution margin and burns cash during a 120-day covenant crisis."
+      },
+      {
+        "id": "B",
+        "text": "Execute structured off-price liquidation on slow-moving U.S. inventory (targeting 45% to 55% recovery on $140 million of aged stock), freeze speculative bulk purchase orders, and sublease surplus warehouse bays to hit the $90 million cash requirement.",
+        "trapExplanation": "Correct: Solves the existential 120-day covenant crisis immediately. Liquidating $140 million of trapped deadstock recovers roughly $63 million to $77 million in cash, while halting bulk POs and subleasing idle square footage bridges the $90 million target and slashes ongoing fixed lease drag."
+      },
+      {
+        "id": "C",
+        "text": "Hold the $180 million domestic inventory at full retail price and boost paid advertising to clear stock gradually over 18 months so the company avoids taking an upfront gross-margin write-down.",
+        "trapExplanation": "Income-statement optics trap: Protects short-term GAAP gross margin percentages while starving the balance sheet of cash. Missing the 120-day lender covenant triggers punitive debt restructuring, and fashion goods lose salvage value rapidly across seasons."
+      },
+      {
+        "id": "D",
+        "text": "Restructure imports into consolidated commercial pallet entries assessed on wholesale factory transaction value (cutting duty plus entry cost from $11.25 to roughly $3.10 per two-item order), repurpose retained U.S. warehouses as cross-dock hubs, and contract asset-light nearshored production in tariff-advantaged regions for fast-turn styles.",
+        "trapExplanation": "Correct: Exploits legitimate customs-valuation mechanics—assessing tariffs on $11 factory wholesale cost ($2.75) rather than $35 retail value and amortizing entry fees across 1,000-unit entries (~$0.35 each) cuts regulatory cost by over 72%. Contracting nearshored suppliers avoids China tariffs without heavy CapEx while putting existing leased DCs to productive cross-dock use."
+      },
+      {
+        "id": "E",
+        "text": "Pay the accelerated termination penalty to exit all 5-year U.S. warehouse leases immediately and deploy $110 million in capital expenditures to build wholly owned automated factories in Mexico this year.",
+        "trapExplanation": "Premature-CapEx trap: Violates liquidity survival sequencing. Paying steep lease break fees and sinking $110 million into greenfield factories during a lender covenant crunch causes insolvency years before the plants come online."
+      }
+    ],
+    "correctOptionIds": [
+      "B",
+      "D"
+    ],
+    "difficulty": "Executive",
+    "questionType": "Nuanced Take",
+    "domain": "Operations",
+    "profession": "Advisor",
+    "keyFramework": "Landed-Cost Customs Arbitrage & Working-Capital Triage",
+    "executiveDebrief": "When a regulatory shock breaks the prior operating model, turnaround sequencing matters: survive the balance sheet first, then re-architect unit economics without heavy new CapEx. The de minimis repeal makes DTC individual-parcel shipping unviable ($11.25 tariff and entry cost vs. $11 factory COGS), whereas consolidated commercial entries shift the dutiable base from retail price to wholesale transaction value and amortize brokerage fees across bulk entries (~$3.10 total, saving 72%). Pairing immediate deadstock liquidation and subleasing (to clear the $90M covenant hurdle) with asset-light nearshoring and cross-dock repurposing turns sunk warehouse commitments from liabilities into bridges.",
+    "companyContext": "",
+    "evolvesFromId": "CP-021",
+    "id": "CP-026",
+    "publishedDate": "2026-12-30"
+  },
+  {
+    "title": "The Last-Click Illusion: When 12x ROAS Loses Money",
+    "scenario": "A direct-to-consumer home-goods brand with a 50% gross margin spends $400,000 per month on paid acquisition to generate $2.0 million in total revenue. Platform dashboards report 12.0x ROAS on Branded Search ($80,000 spend, $960,000 attributed), 2.5x ROAS on Paid Social prospecting ($240,000 spend, $600,000 attributed), and 5.5x ROAS on Retargeting ($80,000 spend, $440,000 attributed). However, a two-week regional geo-holdout test reveals that only 8% of Branded Search revenue ($76,800), 90% of Paid Social revenue ($540,000), and 25% of Retargeting revenue ($110,000) are truly incremental. Your VP of Marketing asks you, as the Financial Analyst, how to reallocate next quarter's $400,000 monthly budget to maximize profitable growth.",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Shift $160,000 out of Paid Social into Branded Search and Retargeting to maximize blended platform ROAS above 6.0x.",
+        "trapExplanation": "Attribution mirage trap: Optimizes for self-reported platform last-click credit rather than causal incrementality. Branded Search (0.96x iROAS) and Retargeting (1.38x iROAS) largely claim credit for organic and repeat buyers who would have converted anyway, worsening net profit."
+      },
+      {
+        "id": "B",
+        "text": "Cut Branded Search to a lean defensive floor against competitor bidding, sharply reduce Retargeting, and reallocate freed budget into Paid Social in phased increments while tracking whether marginal iROAS stays above the 2.0x gross-margin breakeven.",
+        "trapExplanation": "Correct: At a 50% gross margin, every $1.00 of ad spend requires $2.00 of incremental revenue (2.0x iROAS) just to break even on gross profit. Only Paid Social (2.25x iROAS, +$30,000 monthly contribution) beats that threshold, while Branded Search (-$41,600) and Retargeting (-$25,000) destroy value. Keeping a minimal defensive floor protects brand terms from poaching, and phased scaling guards against diminishing marginal returns."
+      },
+      {
+        "id": "C",
+        "text": "Immediately eliminate Branded Search and Retargeting and raise total Paid Social spend to $720,000 per month, projecting that its 2.25x iROAS will deliver $90,000 in monthly net profit.",
+        "trapExplanation": "Linear-scaling fallacy: Assumes average historical iROAS equals marginal iROAS at 3x spend. Tripling prospecting volume almost always exhausts high-intent audiences and spikes CPMs, quickly pushing marginal iROAS below the 2.0x breakeven. Zeroing out Branded Search completely also exposes high-intent searchers to rival conquest ads."
+      },
+      {
+        "id": "D",
+        "text": "Cut Branded Search entirely, maintain Retargeting because its 1.38x iROAS still generates over $1 of revenue per dollar spent, and move the saved $80,000 into Paid Social.",
+        "trapExplanation": "Revenue-versus-margin trap: Confuses top-line payback (1.0x iROAS) with gross-profit breakeven (2.0x iROAS at 50% margin). At 1.38x iROAS, every $1 spent on Retargeting yields only $0.69 in incremental gross profit, locking in a -$0.31 net loss per dollar unless repeat-purchase LTV is proven to offset it."
+      }
+    ],
+    "correctOptionIds": [
+      "B"
+    ],
+    "difficulty": "Intermediate",
+    "questionType": "New Question",
+    "domain": "Marketing",
+    "profession": "Financial Analyst",
+    "keyFramework": "Incremental ROAS (iROAS) & Margin Breakeven",
+    "executiveDebrief": "Last-click platform dashboards systematically over-credit bottom-of-funnel channels (Branded Search and Retargeting) for customers already intent on buying, masking true economics. At a 50% gross margin, breakeven requires 2.0x incremental ROAS ($2 incremental revenue per $1 spend). In aggregate, this brand loses $36,600 per month on ad spend ($363,400 incremental gross profit vs. $400,000 spend) because Paid Social (+$30,000) is dragged down by Branded Search (-$41,600) and Retargeting (-$25,000). The winning financial playbook preserves a narrow defensive brand floor, prunes unprofitable retargeting, and scales Paid Social cautiously while monitoring marginal iROAS decay.",
+    "companyContext": "",
+    "evolvesFromId": "",
+    "id": "CP-025",
+    "publishedDate": "2026-12-30"
+  },
+  {
     "title": "PB Fintech and the Fee Deregulation Shock",
     "scenario": "PB Fintech (operator of Policybazaar) historically generated massive distributor commissions by matching retail insurance buyers with health and term-life underwriters. The insurance regulator (IRDAI) proposed sweeping distribution reforms dismantling fixed distributor commission ceilings in favor of mandatory insurer-level Expense of Management (EoM) caps, while simultaneously proposing that digital aggregators transition to fee-transparency models or open marketplace protocols. Financial analysts projected a 25-35% compression on digital distribution payout yields as major insurers renegotiated broker commission tiers to fit their new consolidated expense ceilings.",
     "format": "MCQ",
