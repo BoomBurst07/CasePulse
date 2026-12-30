@@ -60,6 +60,7 @@ jobs:
           fi
 
       - name: Trigger Vercel Deploy Hook
+        id: vercel_step
         if: steps.commit_step.outputs.changed == 'true'
         env:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
@@ -67,10 +68,38 @@ jobs:
           if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
             curl -fsS -X POST "$VERCEL_DEPLOY_HOOK"
             echo ""
+            echo "hook_triggered=true" >> "$GITHUB_OUTPUT"
             echo "Triggered Vercel rebuild via Deploy Hook."
           else
+            echo "hook_triggered=false" >> "$GITHUB_OUTPUT"
             echo "VERCEL_DEPLOY_HOOK not set; relying on standard GitHub-Vercel webhook."
           fi
+
+      - name: Write Actions run summary
+        if: success()
+        env:
+          CHANGED: ${{ steps.commit_step.outputs.changed }}
+          HOOK_TRIGGERED: ${{ steps.vercel_step.outputs.hook_triggered }}
+        run: |
+          TODAY_IST="$(TZ=Asia/Kolkata date +'%Y-%m-%d')"
+          STATS="$(python -c 'import json, sys; d = json.load(open("public/data/questions.json", encoding="utf-8")); t = sys.argv[1]; print(len(d), sum(1 for q in d if q.get("publishedDate") == t))' "${TODAY_IST}")"
+          TOTAL_CASES="${STATS%% *}"
+          TODAY_COUNT="${STATS##* }"
+          if [ "${CHANGED}" = "true" ]; then
+            if [ "${HOOK_TRIGGERED}" = "true" ]; then
+              STATUS_LINE="**Published new cases (and triggered Vercel)**"
+            else
+              STATUS_LINE="**Published new cases (pushed to main; relying on GitHub–Vercel webhook)**"
+            fi
+          else
+            STATUS_LINE="**Skipped (today's IST batch already existed)**"
+          fi
+          {
+            echo "### CasePulse Daily Run Summary"
+            echo "- ${STATUS_LINE}"
+            echo "- Total cases in \`public/data/questions.json\`: **${TOTAL_CASES}**"
+            echo "- Cases dated \`${TODAY_IST}\` (IST): **${TODAY_COUNT}**"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep scheduled workflow active (monthly keepalive)
         if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
