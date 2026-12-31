@@ -1,5 +1,126 @@
 [
   {
+    "title": "The Buyback Recourse Reckoning",
+    "scenario": "To maintain hypergrowth, an educational technology startup scaled sales by bundling hardware tablets with 3-year online course streaming packages, financed through third-party Non-Banking Financial Companies (NBFCs). The startup booked 100% of the multi-year contract value upfront as product revenue upon delivery of the tablet, receiving immediate cash payouts from lending partners. However, to induce lenders to fund unsecured retail consumers, the startup provided First Loss Default Guarantees (FLDG) absorbing 100% of student default risk alongside a no-questions-asked 15-day refund and buyback guarantee. When growth slowed and default rates surged to 28%, statutory auditors challenged the upfront revenue treatment ahead of a major funding round.",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Reclassify third-party NBFC disbursements as financing liabilities, unbundle the hardware from content delivery, and defer content revenue ratably over the 3-year period of student consumption.",
+        "trapExplanation": "Correct. Because the startup retains substantially all credit risk through FLDGs and provides multi-year services, the arrangement represents a financing transaction rather than an unconditional sale. Under Ind AS 115 / ASC 606, revenue must be recognized as performance obligations are satisfied over time, and NBFC inflows with recourse represent borrowings."
+      },
+      {
+        "id": "B",
+        "text": "Retain upfront revenue recognition on the full transaction value while establishing a contra-asset expected credit loss (ECL) allowance equal to historical default rates.",
+        "trapExplanation": "This reflects the real-world management rationalization that led to regulatory crises. Upfront recognition is prohibited when the seller retains continuous performance obligations and provides credit guarantees that negate transfer of control under contract accounting standards."
+      },
+      {
+        "id": "C",
+        "text": "Spin off the financing recourse obligations into an off-balance-sheet Special Purpose Vehicle (SPV) to maintain standalone upfront product revenue.",
+        "trapExplanation": "This is an aggressive off-balance-sheet maneuver that violates consolidation rules (IFRS 10 / ASC 810). The startup holds power over the SPV and absorbs variable returns, requiring consolidation and eliminating the perceived accounting benefit."
+      },
+      {
+        "id": "D",
+        "text": "Recognize the entire contract value upfront as Gross Merchandise Value (GMV) and convert the corporate income statement from accrual to cash accounting.",
+        "trapExplanation": "GMV is a non-GAAP operational metric with no standing on statutory financial statements. Regulated entities cannot unilaterally abandon accrual accounting standards to mask deferred performance liabilities."
+      }
+    ],
+    "correctOptionIds": [
+      "A"
+    ],
+    "difficulty": "Executive",
+    "questionType": "Real-World Case",
+    "domain": "Strategy",
+    "profession": "Entrepreneur",
+    "keyFramework": "Substance Over Form & Ind AS 115 Revenue with Financing Recourse",
+    "executiveDebrief": "Aggressive edtech and consumer platforms often mask subprime credit risks as high-margin SaaS growth. When a company provides first-loss guarantees to consumer lenders while bundling multi-year digital services, the cash received is a loan advance, not earned revenue. Mischaracterizing recourse financing as immediate top-line sales inevitably triggers catastrophic restatements, board resignations, and auditor walkouts.",
+    "companyContext": "Think & Learn (Byju's) (2022) — Deloitte refused to sign off on FY21/FY22 earnings until the company restated revenue, dismantling upfront recognition of multi-year courses funded by recourse lending partners and cutting reported FY21 revenues by nearly 50%.",
+    "evolvesFromId": "",
+    "id": "CP-030",
+    "publishedDate": "2026-12-31"
+  },
+  {
+    "title": "The Enforceable Right to Payment Cliff",
+    "scenario": "Following the bundled enterprise software agreement in CP-019, Apex Enterprise Solutions began the 9-month customization phase for its $5,000,000 contract ($3,000,000 software license, $1,500,000 customization, $500,000 maintenance). At the end of Month 2, after incurring $400,000 in direct customization payroll, a compliance review reveals that Section 14 of the client's master service agreement allows termination for convenience at any point before final system sign-off. Under this clause, the client is only required to reimburse Apex for direct out-of-pocket payroll expenses with zero profit margin, while Apex must refund the $1,500,000 milestone deposit. Facing covenant tests on its corporate debt, the CFO orders the Senior Accountant to maintain over-time revenue recognition via the cost-to-cost input method.",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Cease over-time revenue recognition and transition to point-in-time recognition upon final customer acceptance, deferring all revenue and capitalizing qualifying contract fulfillment costs.",
+        "trapExplanation": "Correct. Under ASC 606-10-25-27(c), an entity can only recognize revenue over time if it has an enforceable right to payment for performance completed to date that includes a reasonable profit margin. Because the contract only reimburses direct payroll without margin upon termination for convenience, it fails the over-time recognition criteria."
+      },
+      {
+        "id": "B",
+        "text": "Continue recognizing revenue over time under the cost-to-cost method, but apply a 10% valuation allowance against contract assets to account for termination risk.",
+        "trapExplanation": "This represents a widespread accounting error. Valuation allowances address credit/collectibility risk under ASC 326, but they cannot cure a failure to meet the statutory criteria for over-time revenue recognition under ASC 606 Step 5."
+      },
+      {
+        "id": "C",
+        "text": "Unbundle the $3,000,000 software license retroactively, booking it as point-in-time delivery in Month 1 since the license key was already electronically transmitted.",
+        "trapExplanation": "This violates ASC 606 Step 2. As established in CP-019, because the software requires extensive customization to provide its core utility, it is not distinct within the context of the contract and cannot be accounted for separately."
+      },
+      {
+        "id": "D",
+        "text": "Recognize revenue over time strictly up to the $400,000 direct reimbursable costs incurred under the zero-profit margin method.",
+        "trapExplanation": "The zero-profit method (ASC 606-10-32-12) is only permitted when a performance obligation satisfies the criteria for over-time recognition but the entity cannot reasonably measure the progress toward completion. Here, the contract fails the foundational threshold of having an enforceable right to payment with margin."
+      }
+    ],
+    "correctOptionIds": [
+      "A"
+    ],
+    "difficulty": "Executive",
+    "questionType": "Nuanced Take",
+    "domain": "Accounting",
+    "profession": "Accountant",
+    "keyFramework": "ASC 606 Enforceable Right to Payment (Criterion 35c)",
+    "executiveDebrief": "A technical trap in complex enterprise contracting is the termination for convenience clause. Under ASC 606, recognizing revenue over time requires an enforceable right to payment for performance completed to date that includes a reasonable profit margin. If a customer can terminate while only reimbursing cost-at-par, the contract fails Criterion 35c, forcing a painful deferral of all contract revenue until final sign-off.",
+    "companyContext": "",
+    "evolvesFromId": "CP-019",
+    "id": "CP-029",
+    "publishedDate": "2026-12-31"
+  },
+  {
+    "title": "The Retail Co-Op and Scan-Down Margin Trap",
+    "scenario": "A premium beverage brand manager is executing a nationwide rollout into a big-box grocery chain across 1,200 retail doors. The retailer's vendor terms mandate a $250,000 upfront slotting fee, a mandatory quarterly scan-down promotion of $1.00 off per 4-pack funded via wholesale bill-backs, and an automatic 12% markdown deduction on wholesale invoices for unsold seasonal inventory. The brand delivers 400,000 units in Year 1 at a $6.00 wholesale price against a standard manufacturing and logistics cost of $3.60 per unit. With 25% of annual volume moving during scan promotions and an anticipated 8% retail sell-through failure rate, the brand manager faces working-capital depletion from unverified vendor deductions.",
+    "format": "MSQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Condition bill-back promotional deductions on verified register point-of-sale (POS) scan data rather than accepting gross shipment deduction estimates.",
+        "trapExplanation": "Correct. In big-box retail trade management, accepting deductions against gross shipments exposes the brand to phantom promotional claims, inventory diversion, and unearned discounts on inventory sold at full retail price outside the promo window."
+      },
+      {
+        "id": "B",
+        "text": "Replace post-settlement invoice bill-backs with direct off-invoice discounts tied to scheduled promotional purchase orders.",
+        "trapExplanation": "Correct. Off-invoice allowances reduce the invoice face value upfront, eliminating post-audit dispute backlogs, reconciliation float, and unexpected cash-flow deductions months after the campaign."
+      },
+      {
+        "id": "C",
+        "text": "Offer an open Return-to-Vendor (RTV) policy at 100% wholesale credit to eliminate the retailer's 12% automatic markdown deduction.",
+        "trapExplanation": "This represents a common operational trap. Accepting full RTV liabilities on perishable food and beverage products forces the supplier to absorb reverse logistics, warehousing, and 100% spoilage write-downs, which far exceed a 12% markdown deduction."
+      },
+      {
+        "id": "D",
+        "text": "Accelerate Q1 production runs to 600,000 units to dilute the $250,000 fixed slotting fee across higher initial manufacturing volume.",
+        "trapExplanation": "This is a classic absorption costing fallacy. Overproducing beyond contracted demand locks working capital into finished goods, increases inventory holding costs, and inflates the 8% unsold inventory pool subject to punitive retailer markdowns."
+      }
+    ],
+    "correctOptionIds": [
+      "A",
+      "B"
+    ],
+    "difficulty": "Intermediate",
+    "questionType": "New Question",
+    "domain": "Marketing",
+    "profession": "Manager",
+    "keyFramework": "Trade Promotion Management (TPM) & Net Net Margin",
+    "executiveDebrief": "Entering national retail distribution requires rigorous defense of 'Net Net' pricing. Retailers systematically utilize post-audit bill-backs and automated markdown reserves to safeguard their own margins. Requiring POS-verified scan data prevents phantom volume deductions, while shifting from bill-backs to off-invoice discounts protects supplier cash flow from arbitrary remittance withholdings.",
+    "companyContext": "",
+    "evolvesFromId": "",
+    "id": "CP-028",
+    "publishedDate": "2026-12-31"
+  },
+  {
     "title": "Buying the Rails: Stripe's $1.1 Billion Stablecoin Bet",
     "scenario": "A global payments infrastructure giant processing over $1 trillion in annual payment volume sees rapid enterprise demand for instant, low-cost cross-border settlement in emerging markets where wire fees and FX volatility erode merchant margins. Leadership evaluates spending $1.1 billion to acquire a fast-growing stablecoin orchestration API startup that supports multi-issuer routing, compliant fiat on/off-ramps, and unified developer tooling across key jurisdictions. Skeptical board members question paying $1.1 billion versus three cheaper upfront options: building the orchestration stack and global licenses internally over 24 to 30 months, signing an exclusive partnership with a single regulated stablecoin issuer, or launching a proprietary closed-loop coin limited to the company's merchant network. As the Product Manager leading global payment rails, which recommendation best protects long-term platform neutrality, developer lock-in, and margin?",
     "format": "MCQ",
