@@ -1,5 +1,127 @@
 [
   {
+    "title": "The Postponement Pivot in Multi-Echelon Supply Chains",
+    "scenario": "A global consumer goods manufacturer operating 40 factories and supplying top-tier hypermarkets faced acute supply volatility: raw ingredient arrivals fluctuated by 18 days while sudden retail promotional spikes caused severe stockouts in personal care lines (totaling $120M in lost retail orders). Simultaneously, the company accumulated $450M in trapped finished-goods inventory in slow-moving home-care SKUs across its 14 regional distribution centers (DCs). Traditional static safety-stock formulas at each regional DC have exacerbated the bullwhip effect upstream. The executive leadership team has mandated a supply-chain restructuring to reduce aggregate working capital without degrading the required 98% On-Time In-Full (OTIF) fulfillment SLA.",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Shift safety stock upstream by holding inventory as centralized semi-finished bulk formulations at manufacturing hubs, implementing dynamic late-stage postponement packaging tied to real-time retailer POS demand signals.",
+        "trapExplanation": "Correct. Holding inventory in generic, intermediate states upstream aggregates demand uncertainty across regional variations (risk pooling) and shortens replenishment response times, sharply cutting safety stock while preserving OTIF."
+      },
+      {
+        "id": "B",
+        "text": "Centralize all finished-goods inventory into two automated national mega-warehouses and eliminate regional DCs, fulfilling individual store orders exclusively via expedited air and dedicated direct-to-store trucking.",
+        "trapExplanation": "A logistics trap: trading inventory holding costs for expedited transportation creates severe freight margin erosion in low-margin, high-cube CPG categories."
+      },
+      {
+        "id": "C",
+        "text": "Mandate rigid 60-day promotional order freezes and double minimum order quantities (MOQs) across all retail partners to smooth plant master production schedules.",
+        "trapExplanation": "A commercial trap: imposing operational friction onto powerful retail partners triggers vendor compliance fines, lost shelf-space allocation, and competitive delisting."
+      },
+      {
+        "id": "D",
+        "text": "Maximize factory batch run sizes to achieve 95% Overall Equipment Effectiveness (OEE), buffering against raw material lead-time variance through high utilization.",
+        "trapExplanation": "The classic manufacturing efficiency trap: optimizing local plant utilization creates massive finished-goods inventory buildup in wrong SKU varieties, deepening trapped working capital and obsolescence."
+      }
+    ],
+    "correctOptionIds": [
+      "A"
+    ],
+    "difficulty": "Executive",
+    "questionType": "Real-World Case",
+    "domain": "Consulting",
+    "profession": "Advisor",
+    "keyFramework": "Multi-Echelon Inventory Optimization (MEIO) & Decoupling Points",
+    "executiveDebrief": "Pushing decoupling points upstream into generic intermediate buffers (postponement) allows enterprises to pool demand variance across geographies. By transforming finished goods into late-stage configurable stock driven by actual point-of-sale telemetry, supply chains crush trapped working capital while sustaining high OTIF service levels.",
+    "companyContext": "Unilever (2024-2026) — Transforming legacy CPG manufacturing networks into dynamic, AI-orchestrated 'lights-out' and multi-node fulfillment operations.",
+    "evolvesFromId": "",
+    "id": "CP-033",
+    "publishedDate": "2027-01-02"
+  },
+  {
+    "title": "The Enterprise False-Decline Revolt",
+    "scenario": "Following an initiative to bundle proprietary fraud detection, subscription billing, and tax compliance with core transaction processing, an API fintech secured high stickiness among mid-market merchants. However, enterprise retailers generating over $150M in GMV have revolted against the mandatory bundle: internal audits show the fintech's native fraud algorithms trigger a 1.2% false-decline rate on high-ticket orders, costing one marquee merchant $4.8M in lost sales annually. Specialized fraud competitors offer zero-fraud chargeback guarantees with a 0.3% false-decline rate. If the fintech enforces its all-or-nothing bundled pricing ($0.30 plus 2.4% all-in), the enterprise threatens to migrate entirely to a payment orchestrator.",
+    "format": "MCQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Offer a 25 basis point across-the-board processing discount on raw transactions while preserving mandatory adoption of the native fraud module.",
+        "trapExplanation": "A financial trap: 25 bps on $150M GMV is $375,000, which fails to offset the merchant's $4.8M revenue bleed from false declines, continuing the incentive to churn."
+      },
+      {
+        "id": "B",
+        "text": "Decouple the bundle by introducing an open API gateway adapter for third-party fraud engines, while re-contracting the native fraud module with a performance-based SLA that credits interchange fees on disputed false declines.",
+        "trapExplanation": "Correct. Enterprise scale demands modularity; permitting third-party specialized components retains the core payment processing volume while aligning native product monetization with merchant risk outcomes."
+      },
+      {
+        "id": "C",
+        "text": "Absorb the fraud losses by establishing an internal human-in-the-loop manual review center funded by a 10 basis point surcharge on all flagged orders.",
+        "trapExplanation": "An operational trap: manual review introduces latency into instant checkout funnels, inflates human overhead, and directly contradicts the scalable unit economics of API fintech."
+      },
+      {
+        "id": "D",
+        "text": "Deprecate the proprietary fraud engine across all customer tiers and exclusively white-label the third-party competitor's engine.",
+        "trapExplanation": "A strategic overreaction: abandoning proprietary fraud capabilities destroys the highly lucrative bundle economics for mid-market merchants where the native solution works effectively."
+      }
+    ],
+    "correctOptionIds": [
+      "B"
+    ],
+    "difficulty": "Executive",
+    "questionType": "Nuanced Take",
+    "domain": "Fintech",
+    "profession": "Business Analyst",
+    "keyFramework": "Platform Unbundling & Risk-Adjusted Gross Margin",
+    "executiveDebrief": "Bundles work when customer switching costs exceed point-solution performance gaps. When enterprise scale magnifies a sub-optimal module's operational penalty beyond the bundle's economic value, platforms must open their architecture via modular APIs and switch to performance-aligned SLAs to prevent total platform abandonment.",
+    "companyContext": "",
+    "evolvesFromId": "CP-016",
+    "id": "CP-032",
+    "publishedDate": "2027-01-02"
+  },
+  {
+    "title": "The LLM Margin Squeeze in B2B SaaS",
+    "scenario": "A high-growth legal-tech platform charges corporate clients $120 per seat monthly on an 82% gross margin. After rolling out an interactive generative AI clause-extraction assistant, early telemetry shows power-user accounts execute 450 deep-document queries daily, incurring $85 per seat monthly in raw frontier-model token API costs and collapsing cohort gross margins to 11%. Enterprise procurement committees reject per-query metered pricing, citing unpredictable departmental billing and threatening non-renewal. The Lead Product Manager must protect the enterprise renewal pipeline while restoring aggregate product gross margins to at least 75%.",
+    "format": "MSQ",
+    "options": [
+      {
+        "id": "A",
+        "text": "Shift heavy document batch summarization to an asynchronous queue powered by a fine-tuned, self-hosted open-weight model, routing only interactive complex clause reasoning to the expensive frontier model.",
+        "trapExplanation": "Correct. Model routing and tiering separates high-volume background token processing from high-reasoning tasks, drastically reducing unit inference cost without degrading user-perceived intelligence."
+      },
+      {
+        "id": "B",
+        "text": "Introduce an 'Organization Compute Pool' model that allocates 120 deep-analysis credits per seat monthly across the enterprise, allowing pooled usage across heavy and light users before overage charges apply.",
+        "trapExplanation": "Correct. Credit pooling leverages internal seat variance (light users subsidize power users), providing budget predictability to enterprise procurement while bounding aggregate infrastructure liability."
+      },
+      {
+        "id": "C",
+        "text": "Deploy an algorithmic client-side chunking and semantic pre-filtering step that strips irrelevant legal boilerplate prior to context injection, cutting input prompt token volume by 45%.",
+        "trapExplanation": "Correct. Input token pruning directly attacks the primary variable cost driver of LLM inference without altering the customer commercial contract or workflow."
+      },
+      {
+        "id": "D",
+        "text": "Institute an unannounced hard ceiling of 25 queries per user per day, prompting power users to enter individual corporate credit cards for supplemental usage packs.",
+        "trapExplanation": "Classic product management failure: breaks seamless enterprise workflows, shifts corporate billing headaches onto end users, and directly triggers executive-level renewal cancellations."
+      }
+    ],
+    "correctOptionIds": [
+      "A",
+      "B",
+      "C"
+    ],
+    "difficulty": "Intermediate",
+    "questionType": "New Question",
+    "domain": "Technology",
+    "profession": "Product Manager",
+    "keyFramework": "LLM Unit Economics & Hybrid Model Routing",
+    "executiveDebrief": "Generative AI features cannot survive on flat-rate SaaS pricing without architectural cost containment. Winning product strategies decouple tasks across model classes (routing bulk extraction to lower-cost specialized models), prune prompt token payloads upstream, and pool consumption at the enterprise level to smooth out power-user cost skew.",
+    "companyContext": "",
+    "evolvesFromId": "",
+    "id": "CP-031",
+    "publishedDate": "2027-01-02"
+  },
+  {
     "title": "The Buyback Recourse Reckoning",
     "scenario": "To maintain hypergrowth, an educational technology startup scaled sales by bundling hardware tablets with 3-year online course streaming packages, financed through third-party Non-Banking Financial Companies (NBFCs). The startup booked 100% of the multi-year contract value upfront as product revenue upon delivery of the tablet, receiving immediate cash payouts from lending partners. However, to induce lenders to fund unsecured retail consumers, the startup provided First Loss Default Guarantees (FLDG) absorbing 100% of student default risk alongside a no-questions-asked 15-day refund and buyback guarantee. When growth slowed and default rates surged to 28%, statutory auditors challenged the upfront revenue treatment ahead of a major funding round.",
     "format": "MCQ",
